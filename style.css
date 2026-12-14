@@ -21,6 +21,12 @@
   padding: 0;
 }
 
+html {
+  /* Empêche iOS Safari de grossir automatiquement le texte dans les blocs larges */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   background:
     radial-gradient(600px 320px at 50% -80px, rgba(255, 222, 0, 0.10), transparent 70%),
@@ -308,7 +314,6 @@ input:focus, select:focus {
   color: var(--text-muted);
   font-size: 0.78rem;
   font-weight: 400;
-  white-space: nowrap;
 }
 
 .option-card:hover {
@@ -367,6 +372,8 @@ input:focus, select:focus {
   font-size: 0.95rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  white-space: normal;
+  overflow-wrap: break-word;
   transition: transform 0.15s ease, opacity 0.2s, box-shadow 0.2s, border-color 0.2s, color 0.2s;
 }
 
@@ -494,6 +501,8 @@ input:focus, select:focus {
 }
 
 .info-card {
+  min-width: 0;
+  overflow-wrap: break-word;
   background-color: var(--input-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
@@ -574,7 +583,8 @@ input:focus, select:focus {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   margin-bottom: 10px;
 }
 
@@ -585,7 +595,7 @@ input:focus, select:focus {
 .macro-val {
   font-weight: 800;
   color: var(--primary-yellow);
-  white-space: nowrap;
+  text-align: right;
 }
 
 .macro-pct {
@@ -800,6 +810,7 @@ input:focus, select:focus {
 
 .history-avis-row td {
   white-space: normal;
+  overflow-wrap: break-word;
   color: var(--text-muted);
   font-size: 0.82rem;
   line-height: 1.5;
@@ -826,10 +837,97 @@ input:focus, select:focus {
   border-color: var(--error-red);
 }
 
-@media (max-width: 480px) {
+/* Mobile : le tableau devient des cartes empilées, sans défilement horizontal */
+@media (max-width: 640px) {
+  .history-table-wrap {
+    overflow-x: visible;
+    border: none;
+    border-radius: 0;
+  }
+
   .history-table {
-    min-width: 600px;
+    min-width: 0;
+    display: block;
+    font-size: 0.9rem;
+  }
+
+  .history-table thead {
+    display: none;
+  }
+
+  .history-table tbody {
+    display: block;
+  }
+
+  .history-table tbody tr:not(.history-avis-row) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+    row-gap: 10px;
+    position: relative;
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 14px 16px 12px;
+  }
+
+  .history-table tbody tr:not(.history-avis-row) td {
+    display: block;
+    padding: 0;
+    border-top: none;
+    white-space: normal;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  /* Libellé de la colonne au-dessus de chaque valeur */
+  .history-table tbody tr:not(.history-avis-row) td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--primary-yellow);
+    margin-bottom: 2px;
+  }
+
+  /* Date en pleine largeur, en tête de carte */
+  .history-table tbody tr:not(.history-avis-row) td:first-child {
+    grid-column: 1 / -1;
+    font-weight: 700;
+    padding-right: 40px;
+  }
+
+  .history-table tbody tr:not(.history-avis-row) td:first-child::before {
+    display: none;
+  }
+
+  /* Bouton supprimer en haut à droite de la carte */
+  .history-table tbody tr:not(.history-avis-row) td.history-action-cell {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+  }
+
+  /* Avis : bas de la carte, petit texte, retour à la ligne normal */
+  .history-table tr.history-avis-row {
+    display: block;
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-top: 1px dashed var(--border-color);
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 10px 16px 14px;
+    margin-bottom: 14px;
+  }
+
+  .history-table tr.history-avis-row td {
+    display: block;
+    padding: 0;
     font-size: 0.84rem;
+    line-height: 1.55;
+    background: none;
   }
 
   .confirm-btns {

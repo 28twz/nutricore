@@ -512,14 +512,18 @@ function renderWeightChart(history) {
   const weights = history.map((entry) => Number(entry.inputs.weightKg));
   const min = Math.min(...weights);
   const max = Math.max(...weights);
-  const span = max - min || 1;
+  // Marge d'échelle : au moins ±1 kg autour des valeurs, pour que la ligne
+  // reste centrée et lisible même quand tous les poids sont identiques.
+  const scalePad = Math.max(1, (max - min) * 0.15);
+  const lo = min - scalePad;
+  const hi = max + scalePad;
   const width = 460;
   const height = 150;
-  const padX = 34;
+  const padX = 40;
   const padTop = 18;
   const padBottom = 26;
   const x = (i) => padX + (i * (width - padX * 2)) / (weights.length - 1);
-  const y = (w) => padTop + (1 - (w - min) / span) * (height - padTop - padBottom);
+  const y = (w) => padTop + (1 - (w - lo) / (hi - lo)) * (height - padTop - padBottom);
 
   const delta = Math.round((weights[weights.length - 1] - weights[0]) * 10) / 10;
   const summaryText = `Poids passé de ${formatKg(weights[0])} à ${formatKg(weights[weights.length - 1])} `
@@ -552,18 +556,24 @@ function renderWeightChart(history) {
     svg.appendChild(circle);
   });
 
-  const labels = [
-    { text: formatKg(max), x: 2, y: y(max) + 4, anchor: 'start' },
-    { text: formatKg(min), x: 2, y: y(min) + 4, anchor: 'start' },
+  const labels = [];
+  if (max === min) {
+    // Une seule étiquette, au-dessus de la ligne, sans chevaucher le point.
+    labels.push({ text: formatKg(max), x: 2, y: y(max) - 8, anchor: 'start' });
+  } else {
+    labels.push({ text: formatKg(max), x: 2, y: y(max) - 6, anchor: 'start' });
+    labels.push({ text: formatKg(min), x: 2, y: y(min) + 14, anchor: 'start' });
+  }
+  labels.push(
     {
       text: new Date(history[0].savedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
-      x: x(0), y: height - 6, anchor: 'middle'
+      x: x(0), y: height - 6, anchor: 'start'
     },
     {
       text: new Date(history[history.length - 1].savedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
-      x: x(weights.length - 1), y: height - 6, anchor: 'middle'
+      x: x(weights.length - 1), y: height - 6, anchor: 'end'
     }
-  ];
+  );
   labels.forEach((label) => {
     const text = document.createElementNS(svgNS, 'text');
     text.setAttribute('x', label.x);
@@ -604,9 +614,11 @@ function renderHistory() {
       `${entry.result.proteinGrams} g · ${entry.result.fatGrams} g · ${entry.result.carbGrams} g`,
       `${entry.result.imc.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${entry.result.imcCategory})`
     ];
+    const cellLabels = ['Date', 'Poids', 'Objectif', 'Calories cibles', 'Macros (P / L / G)', 'IMC'];
     cells.forEach((text, index) => {
       const td = document.createElement('td');
       td.textContent = text;
+      td.dataset.label = cellLabels[index];
       if (index === 4) {
         td.title = `Protéines ${pct.prot} % · Lipides ${pct.fat} % · Glucides ${pct.carbs} % des calories`;
       }
@@ -614,6 +626,7 @@ function renderHistory() {
     });
 
     const actionTd = document.createElement('td');
+    actionTd.className = 'history-action-cell';
     const deleteBtn = document.createElement('button');
     deleteBtn.type = 'button';
     deleteBtn.className = 'history-delete-btn';
