@@ -167,6 +167,45 @@ function imcCategory(imc) {
   return 'obésité';
 }
 
+// Notion musculation « PDC + X » : écart entre le poids (kg) et la taille
+// en cm moins 100. Ex. 1m80 et 88 kg → +8 (« PDC+8 »), 80 kg → 0 (« PDC »),
+// 75 kg → −5 (« PDC−5 »). Calculée à la volée depuis les réponses, donc
+// valable aussi pour les anciens bilans de l'historique, sans migration.
+function pdcValue(inputs) {
+  if (!inputs) return null;
+  const weightKg = Number(inputs.weightKg);
+  const heightCm = Number(inputs.heightCm);
+  if (Number.isNaN(weightKg) || Number.isNaN(heightCm)) return null;
+  return Math.round((weightKg - (heightCm - 100)) * 10) / 10;
+}
+
+// Format : « PDC+8 », « PDC−5 » (vrai signe moins), « PDC » si zéro.
+// Une décimale seulement si nécessaire (ex. « PDC+7,5 »).
+function formatPdcValue(value) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) return '';
+  const rounded = Math.round(Number(value) * 10) / 10;
+  if (rounded === 0) return 'PDC';
+  const amount = Math.abs(rounded).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+  return rounded > 0 ? `PDC+${amount}` : `PDC\u2212${amount}`;
+}
+
+function formatPdc(inputs) {
+  return formatPdcValue(pdcValue(inputs));
+}
+
+// Micro-explication affichée sous l'IMC dans le dashboard.
+function pdcExplanation(inputs) {
+  const value = pdcValue(inputs);
+  if (value === null) return '';
+  const label = formatPdcValue(value);
+  if (value === 0) {
+    return `${label} : votre poids correspond exactement à votre taille en cm moins 100.`;
+  }
+  const amount = Math.abs(value).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+  const position = value > 0 ? 'au-dessus de' : 'en dessous de';
+  return `${label} : ${amount} kg ${position} votre taille en cm moins 100.`;
+}
+
 function computeResult(inputs) {
   const { gender, age, heightCm, weightKg, activityLevel, goal } = inputs;
 
@@ -219,6 +258,7 @@ function computeResult(inputs) {
     carbGrams,
     imc: Math.round(imc * 10) / 10,
     imcCategory: imcCategory(imc),
+    pdc: pdcValue(inputs),
     goalText: adjustment.text,
     floorApplied
   };
@@ -237,8 +277,10 @@ function macroPercents(result) {
   return { prot, fat, carbs: Math.max(0, 100 - prot - fat) };
 }
 
-function renderDashboard(result) {
-  currentResult = result;
+function renderDashboard(result, inputs) {
+  // PDC recalculé depuis les réponses si l'ancien bilan sauvegardé ne l'a pas.
+  const pdc = inputs ? pdcValue(inputs) : result.pdc;
+  currentResult = { ...result, pdc };
   const pct = macroPercents(result);
 
   el('res-target-cal').textContent = `${result.targetCalories} kcal`;
@@ -254,6 +296,8 @@ function renderDashboard(result) {
     maximumFractionDigits: 1
   });
   el('res-imc-category').textContent = `· ${result.imcCategory}`;
+  el('res-pdc').textContent = formatPdcValue(pdc);
+  el('res-pdc-explain').textContent = inputs ? pdcExplanation(inputs) : '';
 
   el('res-prot').textContent = `${result.proteinGrams} g`;
   el('res-fat').textContent = `${result.fatGrams} g`;
@@ -612,9 +656,9 @@ function renderHistory() {
       GOAL_LABELS[entry.inputs.goal] || entry.inputs.goal,
       `${entry.result.targetCalories} kcal`,
       `${entry.result.proteinGrams} g · ${entry.result.fatGrams} g · ${entry.result.carbGrams} g`,
-      `${entry.result.imc.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${entry.result.imcCategory})`
+      `${entry.result.imc.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${entry.result.imcCategory}) · ${formatPdc(entry.inputs)}`
     ];
-    const cellLabels = ['Date', 'Poids', 'Objectif', 'Calories cibles', 'Macros (P / L / G)', 'IMC'];
+    const cellLabels = ['Date', 'Poids', 'Objectif', 'Calories cibles', 'Macros (P / L / G)', 'IMC · PDC'];
     cells.forEach((text, index) => {
       const td = document.createElement('td');
       td.textContent = text;
@@ -734,7 +778,7 @@ function exportHistoryCsv() {
 
   const headers = [
     'date', 'sexe', 'age', 'taille_cm', 'poids_kg', 'activite', 'objectif',
-    'calories_cibles', 'bmr', 'tdee', 'imc', 'categorie_imc',
+    'calories_cibles', 'bmr', 'tdee', 'imc', 'categorie_imc', 'pdc',
     'proteines_g', 'lipides_g', 'glucides_g',
     'proteines_pct', 'lipides_pct', 'glucides_pct', 'avis'
   ];
@@ -756,6 +800,7 @@ function exportHistoryCsv() {
       entry.result.tdee,
       String(entry.result.imc).replace('.', ','),
       entry.result.imcCategory,
+      formatPdc(entry.inputs),
       entry.result.proteinGrams,
       entry.result.fatGrams,
       entry.result.carbGrams,
@@ -789,7 +834,7 @@ function bilanText(result) {
     `Objectif calorique : ${result.targetCalories} kcal / jour`,
     `Métabolisme de base (BMR) : ${result.bmr} kcal`,
     `Dépense totale (TDEE) : ${result.tdee} kcal`,
-    `IMC : ${result.imc.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${result.imcCategory})`,
+    `IMC : ${result.imc.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${result.imcCategory})${formatPdcValue(result.pdc) ? ` · ${formatPdcValue(result.pdc)}` : ''}`,
     '',
     'Macronutriments par jour :',
     `- Protéines : ${result.proteinGrams} g (${pct.prot} % des calories)`,
@@ -879,7 +924,7 @@ function submitOnboarding() {
   saveResult(inputs, result);
 
   setTimeout(() => {
-    renderDashboard(result);
+    renderDashboard(result, inputs);
     goToStep('dashboard', 'next');
   }, 800);
 }
@@ -889,9 +934,10 @@ function showLastResult() {
   const latest = history[history.length - 1];
   const saved = loadSaved();
   const result = latest ? latest.result : (saved ? saved.result : null);
+  const inputs = latest ? latest.inputs : (saved ? saved.inputs : null);
   if (!result) return;
   progressHeader.hidden = true;
-  renderDashboard(result);
+  renderDashboard(result, inputs);
   goToStep('dashboard', 'next');
 }
 

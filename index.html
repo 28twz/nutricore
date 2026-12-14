@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="NutriCore : calculez vos besoins caloriques journaliers (BMR, TDEE), votre IMC et votre répartition en macronutriments selon votre objectif.">
+  <meta name="description" content="NutriCore : calculez vos besoins caloriques journaliers (BMR, TDEE), votre IMC, votre PDC et votre répartition en macronutriments selon votre objectif.">
   <meta name="theme-color" content="#121212">
   <title>NutriCore - Bilan Énergétique &amp; Nutritionnel</title>
 
   <!-- Favicon SVG inline : éclair jaune sur fond noir, aucun fichier externe -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23121212'/%3E%3Cpath d='M55 8 L22 56 L44 56 L38 92 L78 40 L54 40 Z' fill='%23FFDE00'/%3E%3C/svg%3E">
 
-  <link rel="stylesheet" href="style.css?v=20261214-2">
+  <link rel="stylesheet" href="style.css?v=20261214-3">
 </head>
 <body>
 
@@ -200,9 +200,10 @@
       </div>
 
       <div class="info-card info-card-wide">
-        <div class="title">Indice de masse corporelle (IMC)</div>
-        <div class="num"><span id="res-imc">--</span> <span class="imc-category" id="res-imc-category"></span></div>
-        <div class="subtext">Simple indicateur de référence calculé depuis votre taille et votre poids : il ne tient pas compte de la masse musculaire.</div>
+        <div class="title">Indice de masse corporelle (IMC) · PDC</div>
+        <div class="num"><span id="res-imc">--</span> <span class="imc-category" id="res-imc-category"></span> <span class="pdc-value" id="res-pdc"></span></div>
+        <div class="subtext" id="res-pdc-explain"></div>
+        <div class="subtext">L'IMC est un simple indicateur de référence calculé depuis votre taille et votre poids : il ne tient pas compte de la masse musculaire.</div>
       </div>
 
       <div class="macro-header">
@@ -270,7 +271,7 @@
               <th scope="col">Objectif</th>
               <th scope="col">Calories cibles</th>
               <th scope="col">Macros (P / L / G)</th>
-              <th scope="col">IMC</th>
+              <th scope="col">IMC · PDC</th>
               <th scope="col"><span class="sr-only">Actions</span></th>
             </tr>
           </thead>
@@ -290,6 +291,6 @@
 
 </div>
 
-<script src="app.js?v=20261214-2" defer></script>
+<script src="app.js?v=20261214-3" defer></script>
 </body>
 </html>

@@ -37,6 +37,7 @@ Le favicon est un SVG inline (éclair jaune sur fond noir), aucun fichier image 
   - Affichage clair de l'objectif calorique et des macros.
   - **Graphique de répartition des macros** : barres proportionnelles animées (protéines, lipides, glucides) avec grammes et pourcentage des calories, en CSS pur.
   - **IMC** calculé depuis la taille et le poids, avec sa catégorie, présenté comme un simple indicateur de référence (il ne tient pas compte de la masse musculaire).
+  - **PDC** (notion musculation « poids du corps + X ») affiché juste à côté de l'IMC, en pastille jaune, avec une micro-explication : écart entre le poids en kg et la taille en cm moins 100 (ex. 1m80 et 88 kg → **PDC+8**, 80 kg → **PDC**, 75 kg → **PDC−5**).
   - Explications simples et pédagogiques sous chaque valeur.
   - Adaptation dynamique du texte selon l'objectif sélectionné.
   - **Bouton « Copier mon bilan »** : copie un résumé texte propre dans le presse-papiers (partage natif sur mobile quand il est disponible), avec retour visuel « Copié ! ».
@@ -46,10 +47,10 @@ Le favicon est un SVG inline (éclair jaune sur fond noir), aucun fichier image 
   - Un bouton « Effacer mes données sauvegardées » supprime ces données de l'appareil.
 - **Suivi historique** (bouton « Mon suivi », depuis l'accueil et le dashboard) :
   - Chaque bilan généré est ajouté à un historique local (`localStorage`, clé `nutricore:history:v1`, 200 bilans maximum) avec date, réponses et résultats complets. L'ancien bilan unique (`nutricore:lastResult:v1`) est migré automatiquement dans l'historique, et les doublons exacts régénérés à quelques secondes d'intervalle sont ignorés.
-  - **Tableau récapitulatif** du plus récent au plus ancien : date, poids, objectif, calories cibles, macros (P / L / G, pourcentages en infobulle) et IMC. Défilement horizontal propre sur mobile.
+  - **Tableau récapitulatif** du plus récent au plus ancien : date, poids, objectif, calories cibles, macros (P / L / G, pourcentages en infobulle), IMC et PDC (recalculé à la volée depuis la taille et le poids stockés, donc affiché aussi pour les anciens bilans). Défilement horizontal propre sur mobile.
   - **Avis global automatique** en tête du suivi et sous chaque bilan : évolution du poids, cohérence de l'objectif avec l'IMC, rappel protéines. Ton neutre et encourageant, avec mention explicite que ce n'est pas un avis médical.
   - **Graphique d'évolution du poids** en SVG dès 2 bilans, avec résumé textuel accessible.
-  - **Gestion** : suppression d'un bilan (avec confirmation), effacement complet du suivi, **export CSV** téléchargeable (séparateur point-virgule, compatible Excel français).
+  - **Gestion** : suppression d'un bilan (avec confirmation), effacement complet du suivi, **export CSV** téléchargeable (séparateur point-virgule, compatible Excel français), avec une colonne `pdc`.
 - **Interface & UI/UX** :
   - Design inspiré du style *Fitness Park* (Noir Anthracite & Jaune Fluo `#FFDE00`).
   - Animations de transition fluides (*slide*) de droite à gauche entre les étapes.
@@ -92,7 +93,9 @@ Puisque ce projet fonctionne entièrement côté client (*Frontend Client-Side*)
 
 4. **IMC** : poids (kg) ÷ taille (m)². Catégories : moins de 18,5 insuffisance pondérale, 18,5 à 25 corpulence normale, 25 à 30 surpoids, 30 et plus obésité.
 
-5. **Pourcentages des macros** : part de chaque nutriment dans les calories des macros affichées (protéines et glucides 4 kcal/g, lipides 9 kcal/g), pour un total de 100 %.
+5. **PDC** : poids (kg) − (taille (cm) − 100). Affiché « PDC+X » au-dessus, « PDC−X » en dessous, « PDC » à égalité, avec une décimale seulement si le poids en comporte une (ex. PDC+7,5).
+
+6. **Pourcentages des macros** : part de chaque nutriment dans les calories des macros affichées (protéines et glucides 4 kcal/g, lipides 9 kcal/g), pour un total de 100 %.
 
 ---
 
