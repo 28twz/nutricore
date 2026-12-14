@@ -35,8 +35,15 @@ Le favicon est un SVG inline (éclair jaune sur fond noir), aucun fichier image 
   - Répartition précise des **Macronutriments** (2 g/kg de protéines, 1 g/kg de lipides, le reste en glucides).
 - **Dashboard Récapitulatif** :
   - Affichage clair de l'objectif calorique et des macros.
+  - **Graphique de répartition des macros** : barres proportionnelles animées (protéines, lipides, glucides) avec grammes et pourcentage des calories, en CSS pur.
+  - **IMC** calculé depuis la taille et le poids, avec sa catégorie, présenté comme un simple indicateur de référence (il ne tient pas compte de la masse musculaire).
   - Explications simples et pédagogiques sous chaque valeur.
   - Adaptation dynamique du texte selon l'objectif sélectionné.
+  - **Bouton « Copier mon bilan »** : copie un résumé texte propre dans le presse-papiers (partage natif sur mobile quand il est disponible), avec retour visuel « Copié ! ».
+- **Sauvegarde locale** :
+  - Les réponses et le bilan sont enregistrés dans le navigateur (`localStorage`), sans aucun envoi de données.
+  - Au retour sur la page, le formulaire est pré-rempli et un bouton « Revoir mon dernier bilan » permet de réafficher le résultat.
+  - Un bouton « Effacer mes données sauvegardées » supprime ces données de l'appareil.
 - **Interface & UI/UX** :
   - Design inspiré du style *Fitness Park* (Noir Anthracite & Jaune Fluo `#FFDE00`).
   - Animations de transition fluides (*slide*) de droite à gauche entre les étapes.
@@ -76,6 +83,10 @@ Puisque ce projet fonctionne entièrement côté client (*Frontend Client-Side*)
    TDEE = BMR × Facteur d'activité (1,2 à 1,725)
 
 3. **Objectif calorique** : TDEE ajusté selon l'objectif (−800, −500, +0, +300 ou +600 kcal), avec un plancher de sécurité à 1 200 kcal.
+
+4. **IMC** : poids (kg) ÷ taille (m)². Catégories : moins de 18,5 insuffisance pondérale, 18,5 à 25 corpulence normale, 25 à 30 surpoids, 30 et plus obésité.
+
+5. **Pourcentages des macros** : part de chaque nutriment dans les calories des macros affichées (protéines et glucides 4 kcal/g, lipides 9 kcal/g), pour un total de 100 %.
 
 ---
 

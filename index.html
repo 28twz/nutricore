@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="NutriCore : calculez vos besoins caloriques journaliers (BMR, TDEE) et votre répartition en macronutriments selon votre objectif.">
+  <meta name="description" content="NutriCore : calculez vos besoins caloriques journaliers (BMR, TDEE), votre IMC et votre répartition en macronutriments selon votre objectif.">
   <meta name="theme-color" content="#121212">
   <title>NutriCore - Bilan Énergétique &amp; Nutritionnel</title>
 
@@ -46,7 +46,14 @@
         <div class="welcome-tag">Bienvenue chez</div>
         <h1>NUTRICORE</h1>
         <p>Calculez précisément vos besoins caloriques, votre métabolisme de base (BMR) et votre répartition en macronutriments en moins de 2 minutes.</p>
-        <button type="button" class="btn btn-primary" id="btn-start">Commencer mon bilan</button>
+        <button type="button" class="btn btn-primary btn-hero" id="btn-start">Commencer mon bilan</button>
+
+        <!-- Dernier bilan sauvegardé localement (affiché seulement s'il existe) -->
+        <div class="saved-actions" id="saved-actions" hidden>
+          <p class="saved-note" id="saved-note"></p>
+          <button type="button" class="btn btn-secondary btn-full" id="btn-last-result">Revoir mon dernier bilan</button>
+          <button type="button" class="btn btn-ghost" id="btn-clear-data">Effacer mes données sauvegardées</button>
+        </div>
       </div>
     </div>
 
@@ -179,29 +186,46 @@
         </div>
       </div>
 
+      <div class="info-card info-card-wide">
+        <div class="title">Indice de masse corporelle (IMC)</div>
+        <div class="num"><span id="res-imc">--</span> <span class="imc-category" id="res-imc-category"></span></div>
+        <div class="subtext">Simple indicateur de référence calculé depuis votre taille et votre poids : il ne tient pas compte de la masse musculaire.</div>
+      </div>
+
       <div class="macro-header">
         <h3>Répartition des Nutriments</h3>
-        <p>Voici les quantités exactes à consommer par jour. Vous pouvez librement les répartir sur 2, 3 ou 4 repas selon votre choix.</p>
+        <p>Voici les quantités exactes à consommer par jour, avec la part de chaque nutriment dans vos calories. Vous pouvez librement les répartir sur 2, 3 ou 4 repas selon votre choix.</p>
       </div>
 
       <div class="macro-section">
-        <div class="macro-item">
-          <span class="macro-name">Protéines</span>
-          <span class="macro-val" id="res-prot">-- g</span>
+        <div class="macro-item macro-prot">
+          <div class="macro-row">
+            <span class="macro-name">Protéines</span>
+            <span class="macro-val"><span id="res-prot">-- g</span> <span class="macro-pct" id="pct-prot"></span></span>
+          </div>
+          <div class="macro-bar" aria-hidden="true"><div class="macro-bar-fill" id="bar-prot"></div></div>
         </div>
-        <div class="macro-item">
-          <span class="macro-name">Lipides</span>
-          <span class="macro-val" id="res-fat">-- g</span>
+        <div class="macro-item macro-fat">
+          <div class="macro-row">
+            <span class="macro-name">Lipides</span>
+            <span class="macro-val"><span id="res-fat">-- g</span> <span class="macro-pct" id="pct-fat"></span></span>
+          </div>
+          <div class="macro-bar" aria-hidden="true"><div class="macro-bar-fill" id="bar-fat"></div></div>
         </div>
-        <div class="macro-item">
-          <span class="macro-name">Glucides</span>
-          <span class="macro-val" id="res-carbs">-- g</span>
+        <div class="macro-item macro-carbs">
+          <div class="macro-row">
+            <span class="macro-name">Glucides</span>
+            <span class="macro-val"><span id="res-carbs">-- g</span> <span class="macro-pct" id="pct-carbs"></span></span>
+          </div>
+          <div class="macro-bar" aria-hidden="true"><div class="macro-bar-fill" id="bar-carbs"></div></div>
         </div>
       </div>
 
-      <div class="nav-btns">
+      <div class="nav-btns nav-btns-stack">
+        <button type="button" class="btn btn-primary btn-full" id="btn-copy">Copier mon bilan</button>
         <button type="button" class="btn btn-secondary btn-full" id="btn-reset">Recalculer</button>
       </div>
+      <p class="copy-feedback" id="copy-feedback" aria-live="polite"></p>
     </div>
 
   </div>
