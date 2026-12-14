@@ -1,7 +1,18 @@
-[README.md](https://github.com/user-attachments/files/32434531/README.md)
 # ⚡ NutriCore — Calculator & Onboarding App
 
 **NutriCore** est une application web moderne et interactive (*Web App*) conçue pour permettre aux utilisateurs de calculer précisément leurs besoins énergétiques journaliers (BMR & TDEE) ainsi que leur répartition en macronutriments (Protéines, Lipides, Glucides) selon leur objectif physique.
+
+---
+
+## 📁 Structure du projet
+
+Le projet est un site statique en 3 fichiers, sans dépendance ni étape de build :
+
+- **`index.html`** : structure de la page (landing, formulaire en 3 étapes, écran de chargement, dashboard).
+- **`style.css`** : tous les styles (design noir anthracite & jaune fluo `#FFDE00`, responsive, animations).
+- **`app.js`** : toute la logique (navigation entre étapes, validation, calculs BMR/TDEE/macros).
+
+Le favicon est un SVG inline (éclair jaune sur fond noir), aucun fichier image n'est requis.
 
 ---
 
@@ -9,18 +20,19 @@
 
 - **Page d'Accueil (Landing Page)** : Présentation moderne et épurée de la marque NutriCore.
 - **Formulaire par Étapes (Wizard / Onboarding)** :
-  - **Barre de progression dynamique** ($33\%$, $66\%$, $100\%$) offrant un retour visuel en temps réel.
+  - **Barre de progression dynamique** (33 %, 66 %, 100 %) offrant un retour visuel en temps réel.
   - **Mensurations** (Sexe, Âge, Taille, Poids).
   - **Niveau d'activité physique** (de Sédentaire à Très Actif).
   - **Objectif personnel** (Sèche, Sèche excessive, Maintien, Prise de masse, Prise de masse excessive).
 - **Validation & Contrôle Strict des Données** :
   - Blocage de la progression si des champs sont vides.
   - Fenêtre pop-up personnalisée en cas de données invalides.
-  - Limites physiologiques réalistes (Âge : $1\text{–}120$ ans, Taille : $50\text{–}280$ cm, Poids : $20\text{–}600$ kg).
+  - Limites physiologiques réalistes (Âge : 1–120 ans, Taille : 50–280 cm, Poids : 20–600 kg).
+  - **Plancher de sécurité** : l'objectif calorique ne descend jamais sous 1 200 kcal par jour ; si ce plancher s'applique, c'est indiqué dans le résultat.
 - **Calculs Énergétiques en Arrière-Plan** :
   - **BMR** (*Basal Metabolic Rate*) basé sur la formule de **Mifflin-St Jeor**.
   - **TDEE** (*Total Daily Energy Expenditure*) ajusté selon le niveau d'activité.
-  - Répartition précise des **Macronutriments** ($2\text{ g/kg}$ de protéines, $1\text{ g/kg}$ de lipides, le reste en glucides).
+  - Répartition précise des **Macronutriments** (2 g/kg de protéines, 1 g/kg de lipides, le reste en glucides).
 - **Dashboard Récapitulatif** :
   - Affichage clair de l'objectif calorique et des macros.
   - Explications simples et pédagogiques sous chaque valeur.
@@ -29,6 +41,7 @@
   - Design inspiré du style *Fitness Park* (Noir Anthracite & Jaune Fluo `#FFDE00`).
   - Animations de transition fluides (*slide*) de droite à gauche entre les étapes.
   - **100 % Responsive** (parfaitement optimisé pour smartphones, tablettes et ordinateurs).
+  - **Accessible** : navigation au clavier, focus visible, cartes d'options en vrais boutons, respect de `prefers-reduced-motion`.
 
 ---
 
@@ -45,10 +58,10 @@
 Puisque ce projet fonctionne entièrement côté client (*Frontend Client-Side*), il ne nécessite aucun serveur Node.js distant pour être exécuté.
 
 1. Crée un nouveau dépôt public sur votre compte [GitHub](https://github.com/).
-2. Déposez votre fichier `index.html` à la racine du dépôt.
+2. Déposez les fichiers `index.html`, `style.css` et `app.js` à la racine du dépôt.
 3. Allez dans **Settings** > **Pages**.
 4. Sous **Build and deployment**, sélectionnez la branche `main` (ou `master`) et cliquez sur **Save**.
-5. Votre site sera disponible en quelques secondes à l'adresse :  
+5. Votre site sera disponible en quelques secondes à l'adresse :
    `https://<votre-pseudo>.github.io/<nom-du-depot>/`
 
 ---
@@ -56,11 +69,13 @@ Puisque ce projet fonctionne entièrement côté client (*Frontend Client-Side*)
 ## 📊 Formules de Calcul Utilisées
 
 1. **Métabolisme de Base (BMR - Mifflin-St Jeor)** :
-   $$\text{Hommes} = (10 \times \text{poids}) + (6{,}25 \times \text{taille}) - (5 \times \text{âge}) + 5$$
-   $$\text{Femmes} = (10 \times \text{poids}) + (6{,}25 \times \text{taille}) - (5 \times \text{âge}) - 161$$
+   - Hommes = (10 × poids) + (6,25 × taille) − (5 × âge) + 5
+   - Femmes = (10 × poids) + (6,25 × taille) − (5 × âge) − 161
 
 2. **Dépense Totale (TDEE)** :
-   $$\text{TDEE} = \text{BMR} \times \text{Facteur d'activité } (1{,}2 \text{ à } 1{,}725)$$
+   TDEE = BMR × Facteur d'activité (1,2 à 1,725)
+
+3. **Objectif calorique** : TDEE ajusté selon l'objectif (−800, −500, +0, +300 ou +600 kcal), avec un plancher de sécurité à 1 200 kcal.
 
 ---
 
