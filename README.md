@@ -39,6 +39,7 @@ Le favicon est un SVG inline (éclair jaune sur fond noir), aucun fichier image 
   - **IMC** calculé depuis la taille et le poids, avec sa catégorie, présenté comme un simple indicateur de référence (il ne tient pas compte de la masse musculaire).
   - **PDC** (notion musculation « poids du corps + X ») affiché juste à côté de l'IMC, en pastille jaune, avec une micro-explication : écart entre le poids en kg et la taille en cm moins 100 (ex. 1m80 et 88 kg → **PDC+8**, 80 kg → **PDC**, 75 kg → **PDC−5**).
   - Explications simples et pédagogiques sous chaque valeur.
+  - **Affichage deux colonnes sur grand écran** (à partir de 900 px) : objectif calorique, BMR/TDEE et IMC·PDC à gauche, répartition des macros à droite, boutons d'action pleine largeur en dessous ; une seule colonne sur mobile et tablette.
   - Adaptation dynamique du texte selon l'objectif sélectionné.
   - **Bouton « Copier mon bilan »** : copie un résumé texte propre dans le presse-papiers (partage natif sur mobile quand il est disponible), avec retour visuel « Copié ! ».
 - **Sauvegarde locale** :

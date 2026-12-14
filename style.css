@@ -693,6 +693,55 @@ input:focus, select:focus {
   margin-top: 12px;
 }
 
+/* Grand écran : bilan en deux colonnes équilibrées.
+   À gauche objectif calorique, BMR/TDEE et IMC·PDC ; à droite les macros.
+   Les boutons d'action restent pleine largeur en dessous.
+   En dessous de 900 px, aucun changement (une colonne). */
+@media (min-width: 900px) {
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .dashboard-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .dashboard-col-main {
+    gap: 16px;
+  }
+
+  /* Les écarts verticaux sont gérés par le gap de la colonne */
+  .dashboard-col-main .dashboard-hero,
+  .dashboard-col-main .info-row,
+  .dashboard-col-main .info-card-wide {
+    margin-bottom: 0;
+  }
+
+  /* La carte IMC·PDC absorbe la hauteur restante pour aligner les colonnes */
+  .dashboard-col-main .info-card-wide {
+    flex: 1;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .dashboard-col-macros .macro-section {
+    flex: 1;
+  }
+
+  /* Les trois cartes macros se partagent la hauteur de la colonne de gauche */
+  .dashboard-col-macros .macro-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 480px) {
   body {
     padding: 12px;
@@ -708,7 +757,7 @@ input:focus, select:focus {
   }
 }
 
-/* Carte élargie pour le tableau de suivi */
+/* Carte élargie pour le bilan en deux colonnes et le tableau de suivi */
 .app-card {
   transition: max-width 0.35s ease;
 }

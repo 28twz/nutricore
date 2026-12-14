@@ -104,8 +104,8 @@ function goToStep(stepNumber, direction = 'next') {
     stepLabel.textContent = `Étape ${stepNumber} sur 3`;
   }
 
-  // La carte s'élargit pour le tableau de suivi, plus lisible sur desktop.
-  document.querySelector('.app-card').classList.toggle('app-card-wide', stepNumber === 'history');
+  // La carte s'élargit pour le bilan (deux colonnes) et le tableau de suivi, plus lisibles sur desktop.
+  document.querySelector('.app-card').classList.toggle('app-card-wide', stepNumber === 'history' || stepNumber === 'dashboard');
 
   const targetEl = el(`step-${stepNumber}`);
   if (targetEl) {
