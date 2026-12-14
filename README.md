@@ -18,7 +18,7 @@ Le favicon est un SVG inline (éclair jaune sur fond noir), aucun fichier image 
 
 ## 🌟 Fonctionnalités Principales
 
-- **Page d'Accueil (Landing Page)** : Présentation moderne et épurée de la marque NutriCore.
+- **Page d'Accueil (Landing Page)** : Présentation moderne et épurée de la marque NutriCore, avec en pied de page discret des liens vers les boutiques fréquentées (Gymshark, Prozis, Nutrimuscle, Bulk), ouverts dans un nouvel onglet.
 - **Formulaire par Étapes (Wizard / Onboarding)** :
   - **Barre de progression dynamique** (33 %, 66 %, 100 %) offrant un retour visuel en temps réel.
   - **Mensurations** (Sexe, Âge, Taille, Poids).

@@ -234,6 +234,51 @@ input[type="number"]::-webkit-inner-spin-button:hover {
   margin: 0 auto 2px;
 }
 
+/* Pied de page discret de l'accueil : liens vers les boutiques fréquentées */
+.home-footer {
+  margin-top: 36px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+}
+
+.home-footer-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  opacity: 0.75;
+  margin-bottom: 8px;
+}
+
+.home-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.home-footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 4px 2px;
+  transition: color 0.2s ease;
+}
+
+.home-footer-links a:hover,
+.home-footer-links a:focus-visible {
+  color: var(--primary-yellow);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.home-footer-links span {
+  opacity: 0.5;
+}
+
 h2 {
   font-size: clamp(1.2rem, 5vw, 1.4rem);
   text-transform: uppercase;
