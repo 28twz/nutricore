@@ -8,9 +8,9 @@
 
 Le projet est un site statique en 3 fichiers, sans dépendance ni étape de build :
 
-- **`index.html`** : structure de la page (landing, formulaire en 3 étapes, écran de chargement, dashboard).
+- **`index.html`** : structure de la page (landing, formulaire en 3 étapes, écran de chargement, dashboard, suivi historique).
 - **`style.css`** : tous les styles (design noir anthracite & jaune fluo `#FFDE00`, responsive, animations).
-- **`app.js`** : toute la logique (navigation entre étapes, validation, calculs BMR/TDEE/macros).
+- **`app.js`** : toute la logique (navigation entre étapes, validation, calculs BMR/TDEE/macros, historique local, avis automatique, export CSV).
 
 Le favicon est un SVG inline (éclair jaune sur fond noir), aucun fichier image n'est requis.
 
@@ -44,6 +44,12 @@ Le favicon est un SVG inline (éclair jaune sur fond noir), aucun fichier image 
   - Les réponses et le bilan sont enregistrés dans le navigateur (`localStorage`), sans aucun envoi de données.
   - Au retour sur la page, le formulaire est pré-rempli et un bouton « Revoir mon dernier bilan » permet de réafficher le résultat.
   - Un bouton « Effacer mes données sauvegardées » supprime ces données de l'appareil.
+- **Suivi historique** (bouton « Mon suivi », depuis l'accueil et le dashboard) :
+  - Chaque bilan généré est ajouté à un historique local (`localStorage`, clé `nutricore:history:v1`, 200 bilans maximum) avec date, réponses et résultats complets. L'ancien bilan unique (`nutricore:lastResult:v1`) est migré automatiquement dans l'historique, et les doublons exacts régénérés à quelques secondes d'intervalle sont ignorés.
+  - **Tableau récapitulatif** du plus récent au plus ancien : date, poids, objectif, calories cibles, macros (P / L / G, pourcentages en infobulle) et IMC. Défilement horizontal propre sur mobile.
+  - **Avis global automatique** en tête du suivi et sous chaque bilan : évolution du poids, cohérence de l'objectif avec l'IMC, rappel protéines. Ton neutre et encourageant, avec mention explicite que ce n'est pas un avis médical.
+  - **Graphique d'évolution du poids** en SVG dès 2 bilans, avec résumé textuel accessible.
+  - **Gestion** : suppression d'un bilan (avec confirmation), effacement complet du suivi, **export CSV** téléchargeable (séparateur point-virgule, compatible Excel français).
 - **Interface & UI/UX** :
   - Design inspiré du style *Fitness Park* (Noir Anthracite & Jaune Fluo `#FFDE00`).
   - Animations de transition fluides (*slide*) de droite à gauche entre les étapes.

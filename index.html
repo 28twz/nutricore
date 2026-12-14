@@ -25,6 +25,18 @@
     </div>
   </div>
 
+  <!-- Pop-up de confirmation (suppression d'un bilan, effacement du suivi) -->
+  <div class="modal-overlay" id="confirm-modal" hidden>
+    <div class="modal-box modal-box-confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+      <h3 id="confirm-title">Confirmer</h3>
+      <p id="confirm-message"></p>
+      <div class="confirm-btns">
+        <button type="button" class="btn btn-secondary" id="confirm-cancel">Annuler</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
   <!-- En-tête avec barre de progression -->
   <div class="progress-header" id="progress-header" hidden>
     <div class="progress-text">
@@ -52,6 +64,7 @@
         <div class="saved-actions" id="saved-actions" hidden>
           <p class="saved-note" id="saved-note"></p>
           <button type="button" class="btn btn-secondary btn-full" id="btn-last-result">Revoir mon dernier bilan</button>
+          <button type="button" class="btn btn-secondary btn-full" id="btn-history-home">Mon suivi</button>
           <button type="button" class="btn btn-ghost" id="btn-clear-data">Effacer mes données sauvegardées</button>
         </div>
       </div>
@@ -223,9 +236,54 @@
 
       <div class="nav-btns nav-btns-stack">
         <button type="button" class="btn btn-primary btn-full" id="btn-copy">Copier mon bilan</button>
+        <button type="button" class="btn btn-secondary btn-full" id="btn-history-dashboard">Mon suivi</button>
         <button type="button" class="btn btn-secondary btn-full" id="btn-reset">Recalculer</button>
       </div>
       <p class="copy-feedback" id="copy-feedback" aria-live="polite"></p>
+    </div>
+
+    <!-- Suivi historique des bilans -->
+    <div class="step" id="step-history">
+      <h2>Mon suivi</h2>
+
+      <div class="history-avis" id="history-avis-card">
+        <h3>Avis global</h3>
+        <p id="history-avis"></p>
+        <p class="history-disclaimer">Avis automatique généré à partir de vos bilans, à titre indicatif uniquement : ce n'est pas un avis médical. Pour un suivi personnalisé, parlez-en à un professionnel de santé.</p>
+      </div>
+
+      <div class="history-chart" id="history-chart-card" hidden>
+        <h3>Évolution du poids</h3>
+        <div id="weight-chart"></div>
+        <p class="history-chart-summary" id="weight-chart-summary"></p>
+      </div>
+
+      <p class="history-empty" id="history-empty" hidden>Aucun bilan enregistré pour le moment. Générez votre premier bilan, il apparaîtra ici automatiquement.</p>
+
+      <div class="history-table-wrap" id="history-table-wrap">
+        <table class="history-table">
+          <caption class="sr-only">Historique de vos bilans NutriCore, du plus récent au plus ancien</caption>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Poids</th>
+              <th scope="col">Objectif</th>
+              <th scope="col">Calories cibles</th>
+              <th scope="col">Macros (P / L / G)</th>
+              <th scope="col">IMC</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="nav-btns nav-btns-stack">
+        <button type="button" class="btn btn-secondary btn-full" id="btn-export-csv">Exporter en CSV</button>
+        <button type="button" class="btn btn-secondary btn-full" id="btn-history-back">Retour à l'accueil</button>
+        <button type="button" class="btn btn-ghost" id="btn-clear-history">Tout effacer</button>
+      </div>
+      <p class="copy-feedback" id="history-feedback" aria-live="polite"></p>
     </div>
 
   </div>

@@ -11,6 +11,30 @@ const MIN_TARGET_CALORIES = 1200;
 // Clé de sauvegarde locale du dernier bilan (réponses + résultat).
 const STORAGE_KEY = 'nutricore:lastResult:v1';
 
+// Clé de l'historique complet des bilans (suivi).
+const HISTORY_KEY = 'nutricore:history:v1';
+
+// Nombre maximal de bilans conservés (évite de saturer le stockage local).
+const HISTORY_MAX_ENTRIES = 200;
+
+// Fenêtre anti-doublon : un bilan identique régénéré dans ce délai n'est pas ré-ajouté.
+const DEDUPE_WINDOW_MS = 30000;
+
+const ACTIVITY_LABELS = {
+  sedentary: 'Sédentaire',
+  lightly_active: 'Légèrement actif',
+  moderately_active: 'Modérément actif',
+  very_active: 'Très actif'
+};
+
+const GOAL_LABELS = {
+  cut_extreme: 'Sèche excessive',
+  cut: 'Sèche',
+  maintain: 'Maintien',
+  bulk: 'Prise de masse',
+  bulk_extreme: 'Prise de masse excessive'
+};
+
 const el = (id) => document.getElementById(id);
 
 const errorModal = el('error-modal');
@@ -26,10 +50,18 @@ const savedActions = el('saved-actions');
 const savedNote = el('saved-note');
 const copyBtn = el('btn-copy');
 const copyFeedback = el('copy-feedback');
+const confirmModal = el('confirm-modal');
+const confirmTitle = el('confirm-title');
+const confirmMessage = el('confirm-message');
+const confirmOkBtn = el('confirm-ok');
+const confirmCancelBtn = el('confirm-cancel');
+const historyFeedback = el('history-feedback');
 
 let lastFocusedElement = null;
 let currentResult = null; // dernier bilan affiché, pour la copie / le partage
 let copyResetTimer = null;
+let confirmCallback = null; // action à exécuter si l'utilisateur confirme
+let historyFeedbackTimer = null;
 
 // Partage natif réservé aux appareils tactiles (mobile) ; sinon copie presse-papiers.
 const canShare = typeof navigator !== 'undefined'
@@ -71,6 +103,9 @@ function goToStep(stepNumber, direction = 'next') {
     percentLabel.textContent = `${percent}%`;
     stepLabel.textContent = `Étape ${stepNumber} sur 3`;
   }
+
+  // La carte s'élargit pour le tableau de suivi, plus lisible sur desktop.
+  document.querySelector('.app-card').classList.toggle('app-card-wide', stepNumber === 'history');
 
   const targetEl = el(`step-${stepNumber}`);
   if (targetEl) {
@@ -244,15 +279,13 @@ function renderDashboard(result) {
 // --- Sauvegarde locale ---
 
 function saveResult(inputs, result) {
+  const savedAt = new Date().toISOString();
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      savedAt: new Date().toISOString(),
-      inputs,
-      result
-    }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ savedAt, inputs, result }));
   } catch (e) {
     // Stockage indisponible (navigation privée, quota...) : on continue sans sauvegarder.
   }
+  addToHistory(inputs, result, savedAt);
   refreshSavedActions();
 }
 
@@ -270,15 +303,20 @@ function loadSaved() {
 
 function refreshSavedActions() {
   const saved = loadSaved();
-  if (!saved) {
+  const history = loadHistory();
+  if (!saved && history.length === 0) {
     savedActions.hidden = true;
     return;
   }
-  const date = new Date(saved.savedAt);
-  const dateText = Number.isNaN(date.getTime())
-    ? ''
-    : ` du ${date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
-  savedNote.textContent = `Vous avez un bilan sauvegardé${dateText} sur cet appareil.`;
+  if (history.length > 1) {
+    savedNote.textContent = `Vous avez ${history.length} bilans enregistrés dans votre suivi, sur cet appareil.`;
+  } else {
+    const date = saved ? new Date(saved.savedAt) : null;
+    const dateText = date && !Number.isNaN(date.getTime())
+      ? ` du ${date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`
+      : '';
+    savedNote.textContent = `Vous avez un bilan sauvegardé${dateText} sur cet appareil.`;
+  }
   savedActions.hidden = false;
 }
 
@@ -303,10 +341,429 @@ function prefillForm(inputs) {
 function clearSavedData() {
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(HISTORY_KEY);
   } catch (e) {
     // Rien à faire si le stockage est indisponible.
   }
   refreshSavedActions();
+}
+
+// --- Historique des bilans (suivi) ---
+
+function makeHistoryEntry(inputs, result, savedAt) {
+  return {
+    id: `${Date.parse(savedAt) || Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    savedAt,
+    inputs,
+    result: { ...result, macroPercents: macroPercents(result) }
+  };
+}
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data)) return [];
+    return data.filter((entry) => entry && entry.inputs && entry.result && entry.savedAt);
+  } catch (e) {
+    return [];
+  }
+}
+
+function storeHistory(history) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-HISTORY_MAX_ENTRIES)));
+  } catch (e) {
+    // Stockage indisponible : le suivi reste en mémoire pour la session.
+  }
+}
+
+// Migration douce : l'ancien bilan unique devient la première entrée du suivi.
+function migrateLegacyResult() {
+  if (loadHistory().length > 0) return;
+  const saved = loadSaved();
+  if (!saved) return;
+  const savedAt = saved.savedAt && !Number.isNaN(Date.parse(saved.savedAt))
+    ? saved.savedAt
+    : new Date().toISOString();
+  storeHistory([makeHistoryEntry(saved.inputs, saved.result, savedAt)]);
+}
+
+function sameInputs(a, b) {
+  return a && b
+    && a.gender === b.gender
+    && Number(a.age) === Number(b.age)
+    && Number(a.heightCm) === Number(b.heightCm)
+    && Number(a.weightKg) === Number(b.weightKg)
+    && a.activityLevel === b.activityLevel
+    && a.goal === b.goal;
+}
+
+function addToHistory(inputs, result, savedAt) {
+  const history = loadHistory();
+  const last = history[history.length - 1];
+  if (last && sameInputs(last.inputs, inputs)) {
+    const gap = Date.parse(savedAt) - Date.parse(last.savedAt);
+    if (gap >= 0 && gap < DEDUPE_WINDOW_MS) {
+      return; // doublon exact régénéré à quelques secondes d'intervalle
+    }
+  }
+  history.push(makeHistoryEntry(inputs, result, savedAt));
+  storeHistory(history);
+}
+
+function formatKg(value) {
+  return `${Number(value).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} kg`;
+}
+
+function formatSignedKg(delta) {
+  const sign = delta > 0 ? '+' : '';
+  return `${sign}${delta.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} kg`;
+}
+
+function formatEntryDate(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'Date inconnue';
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+    + ' · ' + date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+
+// Avis automatique, neutre et encourageant, pour un bilan donné.
+// prev = bilan précédent (chronologiquement), ou null pour le premier.
+function generateAvis(entry, prev) {
+  const { inputs, result } = entry;
+  const parts = [];
+
+  if (prev) {
+    const delta = Math.round((inputs.weightKg - prev.inputs.weightKg) * 10) / 10;
+    if (delta === 0) {
+      parts.push(`Poids stable depuis votre bilan précédent (${formatKg(inputs.weightKg)}).`);
+    } else {
+      const direction = delta > 0 ? 'en hausse' : 'en baisse';
+      parts.push(`Poids ${direction} de ${formatSignedKg(delta)} depuis votre bilan précédent, à ${formatKg(inputs.weightKg)}.`);
+      const goal = inputs.goal;
+      if ((goal === 'cut' || goal === 'cut_extreme') && delta < 0) {
+        parts.push('Cela va dans le sens de votre objectif de sèche, continuez à votre rythme.');
+      } else if ((goal === 'bulk' || goal === 'bulk_extreme') && delta > 0) {
+        parts.push('Cela va dans le sens de votre objectif de prise de masse, continuez à votre rythme.');
+      } else if (goal === 'maintain' && Math.abs(delta) <= 1) {
+        parts.push('Vous restez proche de votre poids de maintien, bel équilibre.');
+      }
+    }
+  } else {
+    parts.push(`Premier bilan enregistré à ${formatKg(inputs.weightKg)} : c'est votre point de départ, les prochains bilans permettront de suivre l'évolution.`);
+  }
+
+  // Cohérence objectif / IMC, formulée sans jugement.
+  if ((inputs.goal === 'cut' || inputs.goal === 'cut_extreme') && result.imc < 18.5) {
+    parts.push("Votre IMC est dans la zone d'insuffisance pondérale : un objectif de perte de poids mérite d'être envisagé avec prudence, idéalement avec un professionnel de santé.");
+  } else if ((inputs.goal === 'bulk' || inputs.goal === 'bulk_extreme') && result.imc >= 30) {
+    parts.push('Votre IMC est dans la zone d\'obésité : une prise de masse mérite d\'être envisagée avec prudence, idéalement avec un professionnel de santé.');
+  } else if (inputs.goal === 'cut_extreme' || inputs.goal === 'bulk_extreme') {
+    parts.push('Objectif ambitieux : pensez à écouter votre corps et à ajuster si la fatigue s\'installe.');
+  }
+
+  if (result.floorApplied) {
+    parts.push(`Votre objectif calorique a été relevé au minimum de sécurité de ${MIN_TARGET_CALORIES} kcal.`);
+  }
+
+  parts.push(`Pensez à viser vos ${result.proteinGrams} g de protéines par jour pour soutenir vos muscles.`);
+  return parts.join(' ');
+}
+
+// Avis global en tête du suivi, basé sur l'ensemble de l'historique.
+function generateGlobalAvis(history) {
+  if (history.length === 0) {
+    return 'Aucun bilan pour le moment : générez votre premier bilan pour commencer votre suivi.';
+  }
+  const latest = history[history.length - 1];
+  const first = history[0];
+  const parts = [];
+
+  if (history.length === 1) {
+    parts.push(generateAvis(latest, null));
+  } else {
+    const delta = Math.round((latest.inputs.weightKg - first.inputs.weightKg) * 10) / 10;
+    const firstDate = new Date(first.savedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    if (delta === 0) {
+      parts.push(`Sur ${history.length} bilans depuis le ${firstDate}, votre poids est resté stable à ${formatKg(latest.inputs.weightKg)}.`);
+    } else {
+      parts.push(`Sur ${history.length} bilans depuis le ${firstDate}, votre poids a évolué de ${formatSignedKg(delta)}, pour arriver à ${formatKg(latest.inputs.weightKg)}.`);
+    }
+    parts.push(generateAvis(latest, history[history.length - 2]));
+  }
+  return parts.join(' ');
+}
+
+// Mini graphique SVG de l'évolution du poids.
+function renderWeightChart(history) {
+  const card = el('history-chart-card');
+  const container = el('weight-chart');
+  const summary = el('weight-chart-summary');
+  container.textContent = '';
+
+  if (history.length < 2) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+
+  const weights = history.map((entry) => Number(entry.inputs.weightKg));
+  const min = Math.min(...weights);
+  const max = Math.max(...weights);
+  const span = max - min || 1;
+  const width = 460;
+  const height = 150;
+  const padX = 34;
+  const padTop = 18;
+  const padBottom = 26;
+  const x = (i) => padX + (i * (width - padX * 2)) / (weights.length - 1);
+  const y = (w) => padTop + (1 - (w - min) / span) * (height - padTop - padBottom);
+
+  const delta = Math.round((weights[weights.length - 1] - weights[0]) * 10) / 10;
+  const summaryText = `Poids passé de ${formatKg(weights[0])} à ${formatKg(weights[weights.length - 1])} `
+    + `(${formatSignedKg(delta)}) sur ${history.length} bilans. `
+    + `Minimum ${formatKg(min)}, maximum ${formatKg(max)}.`;
+  summary.textContent = summaryText;
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('class', 'weight-chart-svg');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `Graphique d'évolution du poids. ${summaryText}`);
+
+  const points = weights.map((w, i) => `${x(i).toFixed(1)},${y(w).toFixed(1)}`).join(' ');
+  const polyline = document.createElementNS(svgNS, 'polyline');
+  polyline.setAttribute('points', points);
+  polyline.setAttribute('class', 'weight-chart-line');
+  svg.appendChild(polyline);
+
+  weights.forEach((w, i) => {
+    const circle = document.createElementNS(svgNS, 'circle');
+    circle.setAttribute('cx', x(i).toFixed(1));
+    circle.setAttribute('cy', y(w).toFixed(1));
+    circle.setAttribute('r', '4');
+    circle.setAttribute('class', 'weight-chart-point');
+    const title = document.createElementNS(svgNS, 'title');
+    title.textContent = `${formatEntryDate(history[i].savedAt)} : ${formatKg(w)}`;
+    circle.appendChild(title);
+    svg.appendChild(circle);
+  });
+
+  const labels = [
+    { text: formatKg(max), x: 2, y: y(max) + 4, anchor: 'start' },
+    { text: formatKg(min), x: 2, y: y(min) + 4, anchor: 'start' },
+    {
+      text: new Date(history[0].savedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
+      x: x(0), y: height - 6, anchor: 'middle'
+    },
+    {
+      text: new Date(history[history.length - 1].savedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
+      x: x(weights.length - 1), y: height - 6, anchor: 'middle'
+    }
+  ];
+  labels.forEach((label) => {
+    const text = document.createElementNS(svgNS, 'text');
+    text.setAttribute('x', label.x);
+    text.setAttribute('y', label.y);
+    text.setAttribute('text-anchor', label.anchor);
+    text.setAttribute('class', 'weight-chart-label');
+    text.textContent = label.text;
+    svg.appendChild(text);
+  });
+
+  container.appendChild(svg);
+}
+
+function renderHistory() {
+  const history = loadHistory();
+  el('history-avis').textContent = generateGlobalAvis(history);
+  renderWeightChart(history);
+
+  const tbody = el('history-tbody');
+  tbody.textContent = '';
+  el('history-empty').hidden = history.length > 0;
+  el('history-table-wrap').hidden = history.length === 0;
+  el('btn-export-csv').hidden = history.length === 0;
+  el('btn-clear-history').hidden = history.length === 0;
+
+  // Affichage du plus récent au plus ancien, avis calculé par rapport au bilan précédent.
+  for (let i = history.length - 1; i >= 0; i -= 1) {
+    const entry = history[i];
+    const prev = i > 0 ? history[i - 1] : null;
+    const pct = entry.result.macroPercents || macroPercents(entry.result);
+
+    const row = document.createElement('tr');
+    const cells = [
+      formatEntryDate(entry.savedAt),
+      formatKg(entry.inputs.weightKg),
+      GOAL_LABELS[entry.inputs.goal] || entry.inputs.goal,
+      `${entry.result.targetCalories} kcal`,
+      `${entry.result.proteinGrams} g · ${entry.result.fatGrams} g · ${entry.result.carbGrams} g`,
+      `${entry.result.imc.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${entry.result.imcCategory})`
+    ];
+    cells.forEach((text, index) => {
+      const td = document.createElement('td');
+      td.textContent = text;
+      if (index === 4) {
+        td.title = `Protéines ${pct.prot} % · Lipides ${pct.fat} % · Glucides ${pct.carbs} % des calories`;
+      }
+      row.appendChild(td);
+    });
+
+    const actionTd = document.createElement('td');
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.className = 'history-delete-btn';
+    deleteBtn.textContent = '×';
+    deleteBtn.setAttribute('aria-label', `Supprimer le bilan du ${formatEntryDate(entry.savedAt)}`);
+    deleteBtn.addEventListener('click', () => confirmDeleteEntry(entry));
+    actionTd.appendChild(deleteBtn);
+    row.appendChild(actionTd);
+    tbody.appendChild(row);
+
+    const avisRow = document.createElement('tr');
+    avisRow.className = 'history-avis-row';
+    const avisTd = document.createElement('td');
+    avisTd.colSpan = 7;
+    avisTd.textContent = generateAvis(entry, prev);
+    avisRow.appendChild(avisTd);
+    tbody.appendChild(avisRow);
+  }
+}
+
+function showHistory() {
+  progressHeader.hidden = true;
+  renderHistory();
+  goToStep('history', 'next');
+}
+
+function showHistoryFeedback(message) {
+  historyFeedback.textContent = message;
+  clearTimeout(historyFeedbackTimer);
+  historyFeedbackTimer = setTimeout(() => { historyFeedback.textContent = ''; }, 2600);
+}
+
+// --- Confirmation (suppression) ---
+
+function askConfirm(title, message, okLabel, callback) {
+  confirmTitle.textContent = title;
+  confirmMessage.textContent = message;
+  confirmOkBtn.textContent = okLabel;
+  confirmCallback = callback;
+  lastFocusedElement = document.activeElement;
+  confirmModal.hidden = false;
+  confirmCancelBtn.focus();
+}
+
+function closeConfirm() {
+  confirmModal.hidden = true;
+  confirmCallback = null;
+  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+    lastFocusedElement.focus();
+  }
+}
+
+function confirmDeleteEntry(entry) {
+  askConfirm(
+    'Supprimer ce bilan ?',
+    `Le bilan du ${formatEntryDate(entry.savedAt)} (${formatKg(entry.inputs.weightKg)}) sera définitivement retiré de votre suivi sur cet appareil.`,
+    'Supprimer',
+    () => {
+      const history = loadHistory().filter((item) => item.id !== entry.id);
+      storeHistory(history);
+      // Si on supprime le dernier bilan, aligner aussi l'ancien emplacement unique.
+      const saved = loadSaved();
+      if (saved && saved.savedAt === entry.savedAt) {
+        const latest = history[history.length - 1];
+        try {
+          if (latest) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              savedAt: latest.savedAt, inputs: latest.inputs, result: latest.result
+            }));
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (e) { /* stockage indisponible */ }
+      }
+      renderHistory();
+      refreshSavedActions();
+      showHistoryFeedback('Bilan supprimé.');
+    }
+  );
+}
+
+function confirmClearHistory() {
+  askConfirm(
+    'Tout effacer ?',
+    'Tout votre suivi (historique des bilans et dernier bilan sauvegardé) sera définitivement supprimé de cet appareil.',
+    'Tout effacer',
+    () => {
+      clearSavedData();
+      renderHistory();
+      showHistoryFeedback('Suivi effacé.');
+    }
+  );
+}
+
+// --- Export CSV ---
+
+function csvCell(value) {
+  const text = String(value === null || value === undefined ? '' : value);
+  return /[";\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function exportHistoryCsv() {
+  const history = loadHistory();
+  if (history.length === 0) return;
+
+  const headers = [
+    'date', 'sexe', 'age', 'taille_cm', 'poids_kg', 'activite', 'objectif',
+    'calories_cibles', 'bmr', 'tdee', 'imc', 'categorie_imc',
+    'proteines_g', 'lipides_g', 'glucides_g',
+    'proteines_pct', 'lipides_pct', 'glucides_pct', 'avis'
+  ];
+  const lines = [headers.join(';')];
+
+  history.forEach((entry, i) => {
+    const prev = i > 0 ? history[i - 1] : null;
+    const pct = entry.result.macroPercents || macroPercents(entry.result);
+    lines.push([
+      entry.savedAt,
+      entry.inputs.gender === 'male' ? 'Homme' : 'Femme',
+      entry.inputs.age,
+      entry.inputs.heightCm,
+      String(entry.inputs.weightKg).replace('.', ','),
+      ACTIVITY_LABELS[entry.inputs.activityLevel] || entry.inputs.activityLevel,
+      GOAL_LABELS[entry.inputs.goal] || entry.inputs.goal,
+      entry.result.targetCalories,
+      entry.result.bmr,
+      entry.result.tdee,
+      String(entry.result.imc).replace('.', ','),
+      entry.result.imcCategory,
+      entry.result.proteinGrams,
+      entry.result.fatGrams,
+      entry.result.carbGrams,
+      pct.prot,
+      pct.fat,
+      pct.carbs,
+      generateAvis(entry, prev)
+    ].map(csvCell).join(';'));
+  });
+
+  // BOM UTF-8 + point-virgule : ouverture propre dans Excel en français.
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'nutricore-suivi.csv';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showHistoryFeedback('Historique exporté en CSV.');
 }
 
 // --- Copie / partage du bilan ---
@@ -415,10 +872,13 @@ function submitOnboarding() {
 }
 
 function showLastResult() {
+  const history = loadHistory();
+  const latest = history[history.length - 1];
   const saved = loadSaved();
-  if (!saved) return;
+  const result = latest ? latest.result : (saved ? saved.result : null);
+  if (!result) return;
   progressHeader.hidden = true;
-  renderDashboard(saved.result);
+  renderDashboard(result);
   goToStep('dashboard', 'next');
 }
 
@@ -433,8 +893,13 @@ function resetForm() {
 // --- Initialisation : pré-remplissage depuis la sauvegarde locale ---
 
 (function init() {
+  migrateLegacyResult();
+  const history = loadHistory();
+  const latest = history[history.length - 1];
   const saved = loadSaved();
-  if (saved) {
+  if (latest) {
+    prefillForm(latest.inputs);
+  } else if (saved) {
     prefillForm(saved.inputs);
   }
   refreshSavedActions();
@@ -446,8 +911,24 @@ el('btn-start').addEventListener('click', startWizard);
 el('btn-reset').addEventListener('click', resetForm);
 el('btn-last-result').addEventListener('click', showLastResult);
 el('btn-clear-data').addEventListener('click', clearSavedData);
+el('btn-history-home').addEventListener('click', showHistory);
+el('btn-history-dashboard').addEventListener('click', showHistory);
+el('btn-history-back').addEventListener('click', resetForm);
+el('btn-export-csv').addEventListener('click', exportHistoryCsv);
+el('btn-clear-history').addEventListener('click', confirmClearHistory);
 copyBtn.addEventListener('click', copyOrShareBilan);
 errorCloseBtn.addEventListener('click', closeModal);
+confirmCancelBtn.addEventListener('click', closeConfirm);
+confirmOkBtn.addEventListener('click', () => {
+  const callback = confirmCallback;
+  closeConfirm();
+  if (callback) callback();
+});
+confirmModal.addEventListener('click', (event) => {
+  if (event.target === confirmModal) {
+    closeConfirm();
+  }
+});
 
 // Fermeture de la modale au clic sur le fond
 errorModal.addEventListener('click', (event) => {
@@ -456,9 +937,12 @@ errorModal.addEventListener('click', (event) => {
   }
 });
 
-// Fermeture de la modale avec Échap
+// Fermeture des modales avec Échap
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && !errorModal.hidden) {
+  if (event.key !== 'Escape') return;
+  if (!confirmModal.hidden) {
+    closeConfirm();
+  } else if (!errorModal.hidden) {
     closeModal();
   }
 });
