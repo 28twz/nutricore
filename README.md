@@ -6,13 +6,13 @@
 
 ## 📁 Structure du projet
 
-Le projet est un site statique en 3 fichiers, sans dépendance ni étape de build :
+Le projet est un site statique sans dépendance ni étape de build :
 
 - **`index.html`** : structure de la page (landing, formulaire en 3 étapes, écran de chargement, dashboard, suivi historique).
 - **`style.css`** : tous les styles (design noir anthracite & jaune fluo `#FFDE00`, responsive, animations).
-- **`app.js`** : toute la logique (navigation entre étapes, validation, calculs BMR/TDEE/macros, historique local, avis automatique, export CSV).
-
-Le favicon est un SVG inline (éclair jaune sur fond noir), aucun fichier image n'est requis.
+- **`app.js`** : toute la logique (navigation entre étapes, validation, calculs BMR/TDEE/macros, historique local, avis automatique, export CSV, installation PWA).
+- **`manifest.webmanifest`** + **`service-worker.js`** : rendent le site installable comme une application (PWA) et utilisable hors ligne.
+- **`icon-192.png`**, **`icon-512.png`**, **`icon-maskable-512.png`**, **`apple-touch-icon.png`** : icônes de l'application (éclair jaune sur fond noir, comme le favicon SVG inline).
 
 ---
 
@@ -52,11 +52,26 @@ Le favicon est un SVG inline (éclair jaune sur fond noir), aucun fichier image 
   - **Avis global automatique** en tête du suivi et sous chaque bilan : évolution du poids, cohérence de l'objectif avec l'IMC, rappel protéines. Ton neutre et encourageant, avec mention explicite que ce n'est pas un avis médical.
   - **Graphique d'évolution du poids** en SVG dès 2 bilans, avec résumé textuel accessible.
   - **Gestion** : suppression d'un bilan (avec confirmation), effacement complet du suivi, **export CSV** téléchargeable (séparateur point-virgule, compatible Excel français), avec une colonne `pdc`.
+- **Application installable (PWA)** : voir la section dédiée ci-dessous.
 - **Interface & UI/UX** :
   - Design inspiré du style *Fitness Park* (Noir Anthracite & Jaune Fluo `#FFDE00`).
   - Animations de transition fluides (*slide*) de droite à gauche entre les étapes.
   - **100 % Responsive** (parfaitement optimisé pour smartphones, tablettes et ordinateurs).
   - **Accessible** : navigation au clavier, focus visible, cartes d'options en vrais boutons, respect de `prefers-reduced-motion`.
+
+---
+
+## 📱 Application mobile (PWA) — gratuite, sans App Store
+
+NutriCore est une **PWA** (*Progressive Web App*) : le site hébergé gratuitement sur GitHub Pages peut s'installer sur l'écran d'accueil du téléphone et s'utiliser comme une vraie application, **sans payer de compte développeur Apple ou Google** et sans passer par les stores.
+
+- **Sur iPhone / iPad (Safari)** : ouvrir le site, toucher **Partager**, puis **« Sur l'écran d'accueil »**. NutriCore apparaît avec son icône éclair jaune et s'ouvre en plein écran, sans barre d'adresse.
+- **Sur Android (Chrome)** : un bouton **« Installer l'application »** apparaît sur la page d'accueil quand le navigateur le propose ; sinon, menu **⋮** → **« Installer l'application »** ou **« Ajouter à l'écran d'accueil »**.
+- **Hors ligne** : un service worker met l'application en cache (page, styles, script, icônes). Après une première visite en ligne, le bilan, le suivi et l'export fonctionnent sans connexion. Les données restent dans le navigateur de l'appareil, comme avant.
+- **Mises à jour** : automatiques. Quand une nouvelle version est publiée sur GitHub Pages, l'application installée la récupère à la prochaine ouverture en ligne.
+- **Limites** : pas de présence sur l'App Store ni Google Play (donc pas de découverte via les stores), pas de notifications push sur iOS sans passer par les stores, et sur iPhone l'installation se fait manuellement via le menu Partager (Apple ne propose pas de bouton d'installation automatique). Si l'utilisateur efface les données du navigateur, le suivi local est perdu, comme pour le site classique.
+
+Un petit encadré discret sur la page d'accueil explique l'installation selon l'appareil ; il peut être refermé définitivement (choix mémorisé sur l'appareil) et disparaît une fois l'application installée.
 
 ---
 
@@ -73,7 +88,7 @@ Le favicon est un SVG inline (éclair jaune sur fond noir), aucun fichier image 
 Puisque ce projet fonctionne entièrement côté client (*Frontend Client-Side*), il ne nécessite aucun serveur Node.js distant pour être exécuté.
 
 1. Crée un nouveau dépôt public sur votre compte [GitHub](https://github.com/).
-2. Déposez les fichiers `index.html`, `style.css` et `app.js` à la racine du dépôt.
+2. Déposez tous les fichiers du projet (`index.html`, `style.css`, `app.js`, `manifest.webmanifest`, `service-worker.js` et les icônes PNG) à la racine du dépôt.
 3. Allez dans **Settings** > **Pages**.
 4. Sous **Build and deployment**, sélectionnez la branche `main` (ou `master`) et cliquez sur **Save**.
 5. Votre site sera disponible en quelques secondes à l'adresse :

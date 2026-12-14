@@ -7,10 +7,18 @@
   <meta name="theme-color" content="#121212">
   <title>NutriCore - Bilan Énergétique &amp; Nutritionnel</title>
 
+  <!-- PWA : application installable gratuite (manifest + icônes, chemins relatifs pour GitHub Pages) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NutriCore">
+
   <!-- Favicon SVG inline : éclair jaune sur fond noir, aucun fichier externe -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23121212'/%3E%3Cpath d='M55 8 L22 56 L44 56 L38 92 L78 40 L54 40 Z' fill='%23FFDE00'/%3E%3C/svg%3E">
 
-  <link rel="stylesheet" href="style.css?v=20261214-5">
+  <link rel="stylesheet" href="style.css?v=20261214-6">
 </head>
 <body>
 
@@ -67,6 +75,16 @@
           <button type="button" class="btn btn-secondary btn-full" id="btn-history-home">Mon suivi</button>
           <button type="button" class="btn btn-ghost" id="btn-clear-data">Effacer mes données sauvegardées</button>
         </div>
+      </div>
+
+      <!-- Encadré discret d'installation PWA (affiché par app.js selon l'appareil, refermable) -->
+      <div class="install-hint" id="install-hint" hidden>
+        <div class="install-hint-body">
+          <p class="install-hint-title">Installer l'application</p>
+          <p class="install-hint-text" id="install-hint-text"></p>
+          <button type="button" class="btn btn-secondary install-hint-btn" id="btn-install" hidden>Installer l'application</button>
+        </div>
+        <button type="button" class="install-hint-close" id="btn-install-dismiss" aria-label="Ne plus afficher l'aide à l'installation">×</button>
       </div>
 
       <!-- Liens discrets vers les boutiques fréquentées, tout en bas de l'accueil -->
@@ -312,6 +330,6 @@
 
 </div>
 
-<script src="app.js?v=20261214-5" defer></script>
+<script src="app.js?v=20261214-6" defer></script>
 </body>
 </html>

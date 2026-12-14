@@ -279,6 +279,67 @@ input[type="number"]::-webkit-inner-spin-button:hover {
   opacity: 0.5;
 }
 
+/* Encadré discret d'installation PWA, sur l'accueil uniquement */
+.install-hint {
+  margin-top: 28px;
+  padding: 14px 16px;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+
+.install-hint[hidden] {
+  display: none;
+}
+
+.install-hint-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.install-hint-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary-yellow);
+  margin-bottom: 4px;
+}
+
+.install-hint-text {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.install-hint-btn {
+  margin-top: 10px;
+  padding: 10px 18px;
+  font-size: 0.85rem;
+}
+
+.install-hint-btn[hidden] {
+  display: none;
+}
+
+.install-hint-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.install-hint-close:hover {
+  color: var(--text-main);
+}
+
 h2 {
   font-size: clamp(1.2rem, 5vw, 1.4rem);
   text-transform: uppercase;

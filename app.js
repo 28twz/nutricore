@@ -72,6 +72,110 @@ if (canShare) {
   copyBtn.textContent = 'Partager mon bilan';
 }
 
+// --- PWA : installation gratuite et fonctionnement hors ligne ---
+
+// Choix de ne plus voir l'encadré d'installation, mémorisé sur l'appareil.
+const INSTALL_HINT_KEY = 'nutricore:installHintDismissed:v1';
+
+// Événement d'installation différé (Android / Chrome), quand disponible.
+let deferredInstallPrompt = null;
+
+function isStandaloneApp() {
+  return window.matchMedia('(display-mode: standalone)').matches
+    || window.navigator.standalone === true; // iOS Safari
+}
+
+function isIosDevice() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function isAndroidDevice() {
+  return /android/i.test(navigator.userAgent);
+}
+
+function installHintDismissed() {
+  try {
+    return localStorage.getItem(INSTALL_HINT_KEY) === '1';
+  } catch (e) {
+    return false;
+  }
+}
+
+// Encadré discret sur l'accueil : instructions iPhone, bouton Android quand
+// le navigateur propose l'installation. Masqué si déjà installée ou refermé.
+function refreshInstallHint() {
+  const hint = el('install-hint');
+  const text = el('install-hint-text');
+  const installBtn = el('btn-install');
+  if (!hint) return;
+
+  if (isStandaloneApp() || installHintDismissed()) {
+    hint.hidden = true;
+    return;
+  }
+
+  if (isIosDevice()) {
+    text.textContent = 'Ajoutez NutriCore à votre écran d\'accueil : touchez Partager, puis « Sur l\'écran d\'accueil ». L\'application fonctionnera ensuite hors ligne, gratuitement.';
+    installBtn.hidden = true;
+    hint.hidden = false;
+  } else if (deferredInstallPrompt) {
+    text.textContent = 'Installez NutriCore sur votre appareil pour l\'ouvrir comme une application, même hors ligne. C\'est gratuit.';
+    installBtn.hidden = false;
+    hint.hidden = false;
+  } else if (isAndroidDevice()) {
+    text.textContent = 'Ajoutez NutriCore à votre écran d\'accueil depuis le menu ⋮ de votre navigateur (« Installer l\'application » ou « Ajouter à l\'écran d\'accueil »). Elle fonctionnera ensuite hors ligne, gratuitement.';
+    installBtn.hidden = true;
+    hint.hidden = false;
+  } else {
+    hint.hidden = true;
+  }
+}
+
+async function installApp() {
+  if (!deferredInstallPrompt) return;
+  const promptEvent = deferredInstallPrompt;
+  deferredInstallPrompt = null;
+  try {
+    await promptEvent.prompt();
+    await promptEvent.userChoice;
+  } catch (e) {
+    // Installation refusée ou indisponible : on masque simplement l'encadré.
+  }
+  refreshInstallHint();
+}
+
+function dismissInstallHint() {
+  try {
+    localStorage.setItem(INSTALL_HINT_KEY, '1');
+  } catch (e) {
+    // Stockage indisponible : l'encadré réapparaîtra à la prochaine visite.
+  }
+  el('install-hint').hidden = true;
+}
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  refreshInstallHint();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  el('install-hint').hidden = true;
+});
+
+// Service worker : chemin relatif (sous-chemin GitHub Pages), uniquement en
+// contexte sécurisé (https ou localhost), échec silencieux sinon.
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const isLocalhost = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+  if (window.location.protocol !== 'https:' && !isLocalhost) return;
+  navigator.serviceWorker.register('service-worker.js').catch(() => {
+    // Hors ligne indisponible : le site continue de fonctionner normalement.
+  });
+}
+
 function showError(msg) {
   errorMessage.textContent = msg;
   lastFocusedElement = document.activeElement;
@@ -962,6 +1066,8 @@ function resetForm() {
     prefillForm(saved.inputs);
   }
   refreshSavedActions();
+  refreshInstallHint();
+  registerServiceWorker();
 })();
 
 // --- Écouteurs d'événements (aucun handler inline) ---
@@ -976,6 +1082,8 @@ el('btn-history-back').addEventListener('click', resetForm);
 el('btn-export-csv').addEventListener('click', exportHistoryCsv);
 el('btn-clear-history').addEventListener('click', confirmClearHistory);
 copyBtn.addEventListener('click', copyOrShareBilan);
+el('btn-install').addEventListener('click', installApp);
+el('btn-install-dismiss').addEventListener('click', dismissInstallHint);
 errorCloseBtn.addEventListener('click', closeModal);
 confirmCancelBtn.addEventListener('click', closeConfirm);
 confirmOkBtn.addEventListener('click', () => {
