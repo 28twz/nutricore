@@ -14,6 +14,9 @@ const STORAGE_KEY = 'nutricore:lastResult:v1';
 // Clé de l'historique complet des bilans (suivi).
 const HISTORY_KEY = 'nutricore:history:v1';
 
+// Profil local optionnel (prénom, photo, mensurations) : rien ne quitte l'appareil.
+const PROFILE_KEY = 'nutricore:profile:v1';
+
 // Nombre maximal de bilans conservés (évite de saturer le stockage local).
 const HISTORY_MAX_ENTRIES = 200;
 
@@ -191,6 +194,8 @@ function closeModal() {
 }
 
 function startWizard() {
+  // Les infos du profil pré-remplissent le bilan au moment de le démarrer.
+  applyProfileToForm();
   progressHeader.hidden = false;
   goToStep(1, 'next');
 }
@@ -519,10 +524,13 @@ function clearSavedData() {
   try {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(HISTORY_KEY);
+    localStorage.removeItem(PROFILE_KEY);
   } catch (e) {
     // Rien à faire si le stockage est indisponible.
   }
   refreshSavedActions();
+  refreshHomePersonalization();
+  fillProfileForm(loadProfile());
 }
 
 // --- Historique des bilans (suivi) ---
@@ -833,6 +841,7 @@ function showHistory() {
 function showHome() {
   progressHeader.hidden = true;
   refreshSavedActions();
+  refreshHomePersonalization();
   goToStep('home', 'prev');
 }
 
@@ -846,8 +855,250 @@ function showShops() {
   goToStep('shops', 'next');
 }
 
+
+// --- Profil local et accueil personnalisé ---
+
+const PROFILE_GENDERS = ['male', 'female'];
+const PROFILE_ACTIVITIES = Object.keys(ACTIVITY_LABELS);
+const PROFILE_GOALS = Object.keys(GOAL_LABELS);
+
+function cleanProfileNumber(value, min, max) {
+  if (value === null || value === undefined || value === '') return null;
+  const number = Number(value);
+  if (Number.isNaN(number) || number < min || number > max) return null;
+  return number;
+}
+
+// Aucun prénom par défaut : le nom affiché est uniquement celui saisi
+// par l'utilisateur dans le Profil.
+function loadProfile() {
+  const empty = {
+    firstName: '', photo: null, gender: null, age: null,
+    heightCm: null, weightKg: null, activityLevel: null, goal: null
+  };
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if (!raw) return empty;
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object') return empty;
+    return {
+      firstName: typeof data.firstName === 'string' ? data.firstName.trim().slice(0, 40) : '',
+      photo: typeof data.photo === 'string' && data.photo.startsWith('data:image/') ? data.photo : null,
+      gender: PROFILE_GENDERS.includes(data.gender) ? data.gender : null,
+      age: cleanProfileNumber(data.age, 1, 120),
+      heightCm: cleanProfileNumber(data.heightCm, 50, 280),
+      weightKg: cleanProfileNumber(data.weightKg, 20, 600),
+      activityLevel: PROFILE_ACTIVITIES.includes(data.activityLevel) ? data.activityLevel : null,
+      goal: PROFILE_GOALS.includes(data.goal) ? data.goal : null
+    };
+  } catch (e) {
+    return empty;
+  }
+}
+
+// Retourne false si le stockage refuse (quota plein, navigation privée...).
+function saveProfile(profile) {
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function profileInitials(firstName) {
+  const words = String(firstName || '').trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return 'NC';
+  return words.slice(0, 2).map((word) => word[0].toLocaleUpperCase('fr-FR')).join('');
+}
+
+function renderAvatar(imgId, initialsId, profile) {
+  const img = el(imgId);
+  const initials = el(initialsId);
+  if (!img || !initials) return;
+  if (profile.photo) {
+    img.src = profile.photo;
+    img.alt = profile.firstName ? `Photo de profil de ${profile.firstName}` : 'Photo de profil';
+    img.hidden = false;
+    initials.hidden = true;
+  } else {
+    img.removeAttribute('src');
+    img.alt = '';
+    img.hidden = true;
+    initials.textContent = profileInitials(profile.firstName);
+    initials.hidden = false;
+  }
+}
+
+function greetingText(firstName) {
+  const hour = new Date().getHours();
+  const hello = hour >= 18 || hour < 5 ? 'Bonsoir' : 'Bonjour';
+  return firstName ? `${hello} ${firstName}` : hello;
+}
+
+// Accueil façon App Store « Aujourd'hui » : date, grand « Bonjour [Prénom] »
+// et avatar rond en haut à droite, qui mène au Profil.
+function refreshHomePersonalization() {
+  const profile = loadProfile();
+  const dateText = new Date().toLocaleDateString('fr-FR', {
+    weekday: 'long', day: 'numeric', month: 'long'
+  });
+  el('home-date').textContent = dateText.charAt(0).toLocaleUpperCase('fr-FR') + dateText.slice(1);
+  el('home-greeting').textContent = greetingText(profile.firstName);
+  renderAvatar('home-avatar-img', 'home-avatar-initials', profile);
+  el('btn-home-avatar').setAttribute('aria-label',
+    profile.firstName ? `Ouvrir le profil de ${profile.firstName}` : 'Ouvrir mon profil');
+}
+
+function fillProfileForm(profile) {
+  el('profile-first-name').value = profile.firstName || '';
+  el('profile-gender').value = profile.gender || '';
+  el('profile-age').value = profile.age === null ? '' : profile.age;
+  el('profile-height').value = profile.heightCm === null ? '' : profile.heightCm;
+  el('profile-weight-input').value = profile.weightKg === null ? '' : profile.weightKg;
+  el('profile-activity').value = profile.activityLevel || '';
+  el('profile-goal-input').value = profile.goal || '';
+  renderAvatar('profile-avatar-img', 'profile-avatar-initials', profile);
+  el('btn-profile-photo-remove').hidden = !profile.photo;
+}
+
+function profileFieldNumber(id, label, min, max) {
+  const raw = el(id).value.trim();
+  if (raw === '') return { value: null };
+  const number = Number(raw.replace(',', '.'));
+  if (Number.isNaN(number) || number < min || number > max) {
+    return { error: `${label} doit être entre ${min} et ${max}, ou laissez le champ vide.` };
+  }
+  return { value: number };
+}
+
+function submitProfileForm(event) {
+  event.preventDefault();
+  const age = profileFieldNumber('profile-age', "L'âge", 1, 120);
+  const height = profileFieldNumber('profile-height', 'La taille', 50, 280);
+  const weight = profileFieldNumber('profile-weight-input', 'Le poids', 20, 600);
+  const invalid = [age, height, weight].find((field) => field.error);
+  if (invalid) {
+    showProfileFeedback(invalid.error);
+    return;
+  }
+  const profile = {
+    ...loadProfile(),
+    firstName: el('profile-first-name').value.trim().slice(0, 40),
+    gender: el('profile-gender').value || null,
+    age: age.value === null ? null : Math.round(age.value),
+    heightCm: height.value === null ? null : Math.round(height.value),
+    weightKg: weight.value,
+    activityLevel: el('profile-activity').value || null,
+    goal: el('profile-goal-input').value || null
+  };
+  if (!saveProfile(profile)) {
+    showProfileFeedback("Impossible d'enregistrer : le stockage de l'appareil est plein ou indisponible.");
+    return;
+  }
+  fillProfileForm(profile);
+  refreshHomePersonalization();
+  showProfileFeedback('Profil enregistré sur cet appareil.');
+}
+
+// Photo : recadrage carré, redimensionnement et compression dans le
+// navigateur avant stockage, pour ne pas saturer le quota localStorage.
+async function fileToProfilePhoto(file) {
+  let bitmap = null;
+  let objectUrl = null;
+  try {
+    if (typeof createImageBitmap === 'function') {
+      try {
+        bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      } catch (e) {
+        bitmap = await createImageBitmap(file);
+      }
+    } else {
+      objectUrl = URL.createObjectURL(file);
+      bitmap = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = objectUrl;
+      });
+    }
+    const sourceWidth = bitmap.width || bitmap.naturalWidth;
+    const sourceHeight = bitmap.height || bitmap.naturalHeight;
+    const side = Math.min(sourceWidth, sourceHeight);
+    const sx = (sourceWidth - side) / 2;
+    const sy = (sourceHeight - side) / 2;
+
+    // On réduit taille/qualité jusqu'à obtenir une image légère.
+    const attempts = [
+      [256, 0.82], [256, 0.68], [192, 0.68], [160, 0.6], [128, 0.55]
+    ];
+    for (const [size, quality] of attempts) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#121212';
+      ctx.fillRect(0, 0, size, size);
+      ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, size, size);
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      if (dataUrl.length <= 180000) return dataUrl;
+    }
+    throw new Error('photo-too-large');
+  } finally {
+    if (bitmap && typeof bitmap.close === 'function') bitmap.close();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
+}
+
+async function handleProfilePhotoChange(event) {
+  const input = event.target;
+  const file = input.files && input.files[0];
+  input.value = ''; // permet de re-choisir la même photo ensuite
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    showProfileFeedback('Choisissez un fichier image.');
+    return;
+  }
+  try {
+    const photo = await fileToProfilePhoto(file);
+    const profile = { ...loadProfile(), photo };
+    if (!saveProfile(profile)) {
+      showProfileFeedback("Photo trop lourde pour le stockage de l'appareil : essayez une image plus petite, ou effacez d'anciennes données.");
+      return;
+    }
+    fillProfileForm(profile);
+    refreshHomePersonalization();
+    showProfileFeedback('Photo de profil enregistrée sur cet appareil.');
+  } catch (e) {
+    showProfileFeedback("Impossible de traiter cette photo : essayez une autre image, plus petite si possible.");
+  }
+}
+
+function removeProfilePhoto() {
+  const profile = { ...loadProfile(), photo: null };
+  saveProfile(profile);
+  fillProfileForm(profile);
+  refreshHomePersonalization();
+  showProfileFeedback('Photo de profil retirée.');
+}
+
+// Les infos du profil pré-remplissent le bilan, uniquement les champs
+// renseignés, et seulement au démarrage du formulaire.
+function applyProfileToForm() {
+  const profile = loadProfile();
+  const inputs = {};
+  if (profile.gender) inputs.gender = profile.gender;
+  if (profile.age !== null) inputs.age = profile.age;
+  if (profile.heightCm !== null) inputs.heightCm = profile.heightCm;
+  if (profile.weightKg !== null) inputs.weightKg = profile.weightKg;
+  if (profile.activityLevel) inputs.activityLevel = profile.activityLevel;
+  if (profile.goal) inputs.goal = profile.goal;
+  prefillForm(inputs);
+}
+
 // Profil : résumé du dernier bilan et du suivi, depuis les données locales.
 function renderProfile() {
+  fillProfileForm(loadProfile());
   const history = loadHistory();
   const latest = history[history.length - 1];
   const saved = loadSaved();
@@ -888,7 +1139,7 @@ function showProfileFeedback(message) {
 function confirmClearProfileData() {
   askConfirm(
     'Effacer mes données ?',
-    'Tout votre suivi (historique des bilans et dernier bilan sauvegardé) sera définitivement supprimé de cet appareil.',
+    'Tout votre suivi (historique des bilans, dernier bilan sauvegardé) ainsi que votre profil local (prénom, photo et infos renseignées) seront définitivement supprimés de cet appareil.',
     'Tout effacer',
     () => {
       clearSavedData();
@@ -956,7 +1207,7 @@ function confirmDeleteEntry(entry) {
 function confirmClearHistory() {
   askConfirm(
     'Tout effacer ?',
-    'Tout votre suivi (historique des bilans et dernier bilan sauvegardé) sera définitivement supprimé de cet appareil.',
+    'Tout votre suivi (historique des bilans, dernier bilan sauvegardé) ainsi que votre profil local (prénom, photo et infos renseignées) seront définitivement supprimés de cet appareil.',
     'Tout effacer',
     () => {
       clearSavedData();
@@ -1163,6 +1414,7 @@ function resetForm() {
     prefillForm(saved.inputs);
   }
   refreshSavedActions();
+  refreshHomePersonalization();
   refreshInstallHint();
   updateGlassNav('home');
   registerServiceWorker();
@@ -1173,7 +1425,14 @@ function resetForm() {
 el('btn-start').addEventListener('click', startWizard);
 el('btn-reset').addEventListener('click', resetForm);
 el('btn-last-result').addEventListener('click', showLastResult);
-el('btn-clear-data').addEventListener('click', clearSavedData);
+el('btn-clear-data').addEventListener('click', () => {
+  askConfirm(
+    'Effacer mes données ?',
+    'Tout votre suivi (historique des bilans, dernier bilan sauvegardé) ainsi que votre profil local (prénom, photo et infos renseignées) seront définitivement supprimés de cet appareil.',
+    'Tout effacer',
+    clearSavedData
+  );
+});
 el('btn-history-home').addEventListener('click', showHistory);
 el('btn-history-dashboard').addEventListener('click', showHistory);
 el('btn-history-back').addEventListener('click', resetForm);
@@ -1184,6 +1443,10 @@ el('btn-profile-export').addEventListener('click', () => {
   showProfileFeedback('Historique exporté en CSV.');
 });
 el('btn-profile-clear').addEventListener('click', confirmClearProfileData);
+el('profile-form').addEventListener('submit', submitProfileForm);
+el('profile-photo-input').addEventListener('change', handleProfilePhotoChange);
+el('btn-profile-photo-remove').addEventListener('click', removeProfilePhoto);
+el('btn-home-avatar').addEventListener('click', showProfile);
 
 // Fiches Conseils dépliables (plusieurs peuvent rester ouvertes)
 document.querySelectorAll('.tip-toggle').forEach((toggle) => {

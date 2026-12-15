@@ -18,8 +18,8 @@ Le projet est un site statique sans dépendance ni étape de build :
 
 ## 🌟 Fonctionnalités Principales
 
-- **Page d'Accueil (Landing Page)** : Présentation moderne et épurée de la marque NutriCore, centrée verticalement à l'écran.
-- **Barre de navigation « glass »** : barre flottante en pilule arrondie en bas de l'écran, effet verre dépoli (`backdrop-filter`), onglet actif en jaune, avec cinq onglets — **Accueil**, **Suivi**, **Conseils** au centre (fiches nutrition dépliables : protéines, sèche, prise de masse propre, hydratation, sommeil et récupération, créatine, avec mention qu'il s'agit de conseils généraux et non d'un avis médical), **Boutiques** (cartes Gymshark, Prozis, Nutrimuscle et Bulk, ouvertes dans un nouvel onglet) et **Profil** (résumé du dernier bilan, nombre de bilans, export CSV et effacement des données, le tout depuis les données locales, sans compte). La barre est masquée pendant le formulaire en 3 étapes et l'écran de chargement pour ne pas gêner le parcours.
+- **Page d'Accueil personnalisée** : présentation façon App Store « Aujourd'hui », avec la date, un grand « Bonjour » (ou « Bonsoir » à partir de 18 h) suivi du prénom **uniquement si l'utilisateur l'a lui-même renseigné dans le Profil** (aucun prénom par défaut), et l'avatar rond en haut à droite (photo ou initiales du nom saisi) qui mène à l'onglet Profil. Le reste de l'accueil (marque NutriCore, bouton, bilan sauvegardé, encadré d'installation) reste centré verticalement à l'écran quand il y tient.
+- **Barre de navigation « glass »** : barre flottante en pilule arrondie en bas de l'écran, effet verre dépoli (`backdrop-filter`), onglet actif en jaune, avec cinq onglets — **Accueil**, **Suivi**, **Conseils** au centre (fiches nutrition dépliables : protéines, sèche, prise de masse propre, hydratation, sommeil et récupération, créatine, avec mention qu'il s'agit de conseils généraux et non d'un avis médical), **Boutiques** (cartes Gymshark, Prozis, Nutrimuscle et Bulk, ouvertes dans un nouvel onglet) et **Profil** (voir ci-dessous). La barre est masquée pendant le formulaire en 3 étapes et l'écran de chargement pour ne pas gêner le parcours.
 - **Formulaire par Étapes (Wizard / Onboarding)** :
   - **Barre de progression dynamique** (33 %, 66 %, 100 %) offrant un retour visuel en temps réel.
   - **Mensurations** (Sexe, Âge, Taille, Poids).
@@ -43,6 +43,12 @@ Le projet est un site statique sans dépendance ni étape de build :
   - **Affichage deux colonnes sur grand écran** (à partir de 900 px) : objectif calorique, BMR/TDEE et IMC·PDC à gauche, répartition des macros à droite, boutons d'action pleine largeur en dessous ; une seule colonne sur mobile et tablette.
   - Adaptation dynamique du texte selon l'objectif sélectionné.
   - **Bouton « Copier mon bilan »** : copie un résumé texte propre dans le presse-papiers (partage natif sur mobile quand il est disponible), avec retour visuel « Copié ! ».
+- **Profil local** (onglet Profil, tout est optionnel et modifiable/effaçable) :
+  - L'utilisateur peut renseigner son **prénom / nom public** (champ vide au départ, jamais pré-rempli), une **photo de profil**, et ses mensurations/objectifs (sexe, âge, taille, poids, activité, objectif).
+  - La photo est **recadrée en carré, redimensionnée (256 px maximum) et compressée en JPEG dans le navigateur** avant d'être gardée dans `localStorage` (clé `nutricore:profile:v1`), pour ne pas saturer le quota ; si le stockage refuse malgré tout, un message clair invite à choisir une image plus petite. Bouton pour retirer la photo ; sans photo, l'avatar affiche les initiales du nom saisi.
+  - Les infos renseignées **pré-remplissent le formulaire de bilan au moment de le démarrer**, uniquement pour les champs remplis.
+  - Le Profil conserve le résumé du dernier bilan, le nombre de bilans, l'export CSV et l'effacement des données ; cet effacement supprime aussi le profil local (prénom, photo et infos), ce qui est précisé dans la confirmation.
+  - **Confidentialité** : profil, photo, bilans et suivi restent dans le navigateur de l'appareil (`localStorage`). Aucun compte, aucun envoi de données, rien ne quitte l'appareil.
 - **Sauvegarde locale** :
   - Les réponses et le bilan sont enregistrés dans le navigateur (`localStorage`), sans aucun envoi de données.
   - Au retour sur la page, le formulaire est pré-rempli et un bouton « Revoir mon dernier bilan » permet de réafficher le résultat.

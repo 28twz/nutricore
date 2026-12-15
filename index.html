@@ -18,7 +18,7 @@
   <!-- Favicon SVG inline : éclair jaune sur fond noir, aucun fichier externe -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23121212'/%3E%3Cpath d='M55 8 L22 56 L44 56 L38 92 L78 40 L54 40 Z' fill='%23FFDE00'/%3E%3C/svg%3E">
 
-  <link rel="stylesheet" href="style.css?v=20261215-3">
+  <link rel="stylesheet" href="style.css?v=20261215-4">
 </head>
 <body>
 
@@ -62,6 +62,18 @@
 
     <!-- Page d'accueil (Landing Page) -->
     <div class="step active" id="step-home">
+      <!-- Accueil personnalisé façon App Store « Aujourd'hui » -->
+      <div class="home-header">
+        <div class="home-greeting-wrap">
+          <p class="home-date" id="home-date"></p>
+          <p class="home-greeting" id="home-greeting">Bonjour</p>
+        </div>
+        <button type="button" class="avatar-button" id="btn-home-avatar" aria-label="Ouvrir mon profil">
+          <img class="avatar-img" id="home-avatar-img" alt="" hidden>
+          <span class="avatar-initials" id="home-avatar-initials" aria-hidden="true">NC</span>
+        </button>
+      </div>
+
       <div class="landing-hero">
         <div class="welcome-tag">Bienvenue chez</div>
         <h1>NUTRICORE</h1>
@@ -438,10 +450,76 @@
       </div>
     </div>
 
-    <!-- Profil : résumé local, sans compte -->
+    <!-- Profil local : infos optionnelles, photo et résumé, sans compte -->
     <div class="step" id="step-profile">
       <h2>Mon profil</h2>
-      <p class="screen-intro">Vos données restent sur cet appareil, sans compte ni envoi.</p>
+      <p class="screen-intro">Renseignez vos infos si vous le souhaitez : elles restent sur cet appareil, sans compte ni envoi, et pré-rempliront votre bilan.</p>
+
+      <form class="profile-card profile-form" id="profile-form" novalidate>
+        <div class="profile-photo-block">
+          <div class="avatar-preview" aria-hidden="true">
+            <img class="avatar-img" id="profile-avatar-img" alt="" hidden>
+            <span class="avatar-initials avatar-initials-large" id="profile-avatar-initials">NC</span>
+          </div>
+          <div class="profile-photo-actions">
+            <label class="btn btn-secondary profile-photo-label" for="profile-photo-input">Choisir une photo</label>
+            <input class="sr-only" type="file" id="profile-photo-input" accept="image/*">
+            <button type="button" class="btn btn-ghost" id="btn-profile-photo-remove" hidden>Retirer la photo</button>
+          </div>
+          <p class="profile-photo-note">Photo redimensionnée et gardée uniquement sur cet appareil.</p>
+        </div>
+
+        <div class="input-group">
+          <label for="profile-first-name">Prénom (optionnel)</label>
+          <input type="text" id="profile-first-name" placeholder="Votre prénom" maxlength="40" autocomplete="given-name">
+        </div>
+
+        <div class="profile-fields-grid">
+          <div class="input-group">
+            <label for="profile-gender">Sexe</label>
+            <select id="profile-gender" autocomplete="off">
+              <option value="">Non renseigné</option>
+              <option value="male">Homme</option>
+              <option value="female">Femme</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="profile-age">Âge (ans)</label>
+            <input type="number" id="profile-age" placeholder="ex : 25" min="1" max="120" step="1" inputmode="numeric" autocomplete="off">
+          </div>
+          <div class="input-group">
+            <label for="profile-height">Taille (cm)</label>
+            <input type="number" id="profile-height" placeholder="ex : 175" min="50" max="280" step="1" inputmode="numeric" autocomplete="off">
+          </div>
+          <div class="input-group">
+            <label for="profile-weight-input">Poids (kg)</label>
+            <input type="number" id="profile-weight-input" placeholder="ex : 70" min="20" max="600" step="0.1" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="input-group">
+            <label for="profile-activity">Activité physique</label>
+            <select id="profile-activity" autocomplete="off">
+              <option value="">Non renseignée</option>
+              <option value="sedentary">Sédentaire</option>
+              <option value="lightly_active">Légèrement actif</option>
+              <option value="moderately_active">Modérément actif</option>
+              <option value="very_active">Très actif</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="profile-goal-input">Objectif</label>
+            <select id="profile-goal-input" autocomplete="off">
+              <option value="">Non renseigné</option>
+              <option value="cut_extreme">Sèche excessive</option>
+              <option value="cut">Sèche / Perte de gras</option>
+              <option value="maintain">Maintien du poids</option>
+              <option value="bulk">Prise de masse</option>
+              <option value="bulk_extreme">Prise de masse excessive</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Enregistrer mon profil</button>
+      </form>
 
       <p class="history-empty" id="profile-empty" hidden>Aucun bilan enregistré pour le moment. Générez votre premier bilan depuis l'accueil, il apparaîtra ici.</p>
 
@@ -461,8 +539,11 @@
         <div class="nav-btns nav-btns-stack">
           <button type="button" class="btn btn-primary btn-full" id="btn-profile-last">Revoir mon dernier bilan</button>
           <button type="button" class="btn btn-secondary btn-full" id="btn-profile-export">Exporter mon suivi en CSV</button>
-          <button type="button" class="btn btn-ghost" id="btn-profile-clear">Effacer mes données</button>
         </div>
+      </div>
+
+      <div class="profile-clear-wrap">
+        <button type="button" class="btn btn-ghost" id="btn-profile-clear">Effacer mes données</button>
       </div>
       <p class="copy-feedback" id="profile-feedback" aria-live="polite"></p>
     </div>
@@ -495,6 +576,6 @@
   </button>
 </nav>
 
-<script src="app.js?v=20261215-3" defer></script>
+<script src="app.js?v=20261215-4" defer></script>
 </body>
 </html>
