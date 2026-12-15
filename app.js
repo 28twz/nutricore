@@ -170,13 +170,27 @@ window.addEventListener('appinstalled', () => {
 
 // Service worker : chemin relatif (sous-chemin GitHub Pages), uniquement en
 // contexte sécurisé (https ou localhost), échec silencieux sinon.
+// Mise à jour automatique : on vérifie à l'ouverture, et quand un nouveau
+// service worker prend le contrôle après un déploiement, on recharge la page
+// une seule fois pour que l'appli installée affiche la nouvelle version
+// sans manipulation. Garde anti-boucle : un seul rechargement par session,
+// et jamais lors de la toute première installation (pas de contrôleur avant).
+let swReloadDone = false;
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   const isLocalhost = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
   if (window.location.protocol !== 'https:' && !isLocalhost) return;
-  navigator.serviceWorker.register('service-worker.js').catch(() => {
-    // Hors ligne indisponible : le site continue de fonctionner normalement.
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || swReloadDone) return;
+    swReloadDone = true;
+    window.location.reload();
   });
+  navigator.serviceWorker.register('service-worker.js')
+    .then((registration) => registration.update())
+    .catch(() => {
+      // Hors ligne indisponible : le site continue de fonctionner normalement.
+    });
 }
 
 function showError(msg) {
@@ -865,6 +879,12 @@ let activeShopFilter = 'all';
 // Images officielles des boutiques : si une image externe ne charge pas,
 // on la retire et le dégradé noir/jaune de la tuile reste affiché.
 document.querySelectorAll('.shop-tile-img').forEach((img) => {
+  img.addEventListener('error', () => img.remove());
+});
+
+// Logos officiels des marques dans le rond de chaque boutique : si un logo
+// ne charge pas, on le retire et l'initiale jaune reste affichée.
+document.querySelectorAll('.shop-logo-img').forEach((img) => {
   img.addEventListener('error', () => img.remove());
 });
 
