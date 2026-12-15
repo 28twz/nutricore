@@ -862,6 +862,12 @@ function showShops() {
 
 let activeShopFilter = 'all';
 
+// Images officielles des boutiques : si une image externe ne charge pas,
+// on la retire et le dégradé noir/jaune de la tuile reste affiché.
+document.querySelectorAll('.shop-tile-img').forEach((img) => {
+  img.addEventListener('error', () => img.remove());
+});
+
 function normalizeShopText(text) {
   return String(text || '')
     .normalize('NFD')

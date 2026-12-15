@@ -11,7 +11,7 @@
  *   page mise à jour la demande.
  * - Navigations : réseau d'abord (pour recevoir les mises à jour), repli sur
  *   index.html en cache hors ligne.
- * - Liens externes (boutiques Gymshark, Prozis, etc.) : jamais interceptés,
+ * - Liens et images externes (boutiques Gymshark, Prozis, etc.) : jamais interceptés,
  *   jamais mis en cache.
  *
  * Tous les chemins sont relatifs : le site vit sous le sous-chemin
@@ -20,10 +20,10 @@
  */
 
 // À incrémenter quand l'app shell change, pour purger les anciens caches.
-const CACHE_NAME = 'nutricore-cache-v6';
+const CACHE_NAME = 'nutricore-cache-v7';
 
 // Version des assets, à garder alignée avec les ?v= de index.html.
-const ASSET_VERSION = '20261215-5';
+const ASSET_VERSION = '20261215-6';
 
 const APP_SHELL = [
   './',
