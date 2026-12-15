@@ -18,7 +18,7 @@
   <!-- Favicon SVG inline : éclair jaune sur fond noir, aucun fichier externe -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23121212'/%3E%3Cpath d='M55 8 L22 56 L44 56 L38 92 L78 40 L54 40 Z' fill='%23FFDE00'/%3E%3C/svg%3E">
 
-  <link rel="stylesheet" href="style.css?v=20261215-1">
+  <link rel="stylesheet" href="style.css?v=20261215-3">
 </head>
 <body>
 
@@ -87,19 +87,6 @@
         <button type="button" class="install-hint-close" id="btn-install-dismiss" aria-label="Ne plus afficher l'aide à l'installation">×</button>
       </div>
 
-      <!-- Liens discrets vers les boutiques fréquentées, tout en bas de l'accueil -->
-      <footer class="home-footer">
-        <p class="home-footer-label">Mes boutiques</p>
-        <nav class="home-footer-links" aria-label="Boutiques">
-          <a href="https://www.gymshark.com" target="_blank" rel="noopener noreferrer">Gymshark</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://www.prozis.com" target="_blank" rel="noopener noreferrer">Prozis</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://www.nutrimuscle.com" target="_blank" rel="noopener noreferrer">Nutrimuscle</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://www.bulk.com" target="_blank" rel="noopener noreferrer">Bulk</a>
-        </nav>
-      </footer>
     </div>
 
     <!-- Formulaire / Sondage -->
@@ -326,10 +313,188 @@
       <p class="copy-feedback" id="history-feedback" aria-live="polite"></p>
     </div>
 
+    <!-- Conseils nutrition : fiches générales dépliables -->
+    <div class="step" id="step-tips">
+      <h2>Conseils nutrition</h2>
+      <p class="screen-intro">Des fiches courtes et pratiques pour accompagner votre bilan. Touchez un titre pour déplier la fiche.</p>
+
+      <div class="tips-list">
+        <div class="tip-card">
+          <h3><button type="button" class="tip-toggle" id="tip-btn-proteines" aria-expanded="false" aria-controls="tip-panel-proteines">
+            <span>Les protéines, la base</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+          </button></h3>
+          <div class="tip-panel" id="tip-panel-proteines" role="region" aria-labelledby="tip-btn-proteines" hidden>
+            <p>Visez environ <strong>1,6 à 2,2 g de protéines par kilo de poids de corps et par jour</strong> quand vous vous entraînez régulièrement. Votre bilan NutriCore retient 2 g/kg, dans le haut de la fourchette, ce qui convient bien en sèche comme en prise de masse.</p>
+            <ul>
+              <li><strong>Répartissez-les</strong> sur 3 ou 4 repas plutôt qu'en un seul : c'est plus simple à tenir et mieux assimilé.</li>
+              <li><strong>Sources simples</strong> : poulet, œufs, thon, fromage blanc, skyr, lentilles, tofu. La whey est un dépannage pratique, pas une obligation.</li>
+              <li>Préparez vos repas à l'avance les jours chargés : atteindre son quota devient presque automatique.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <h3><button type="button" class="tip-toggle" id="tip-btn-seche" aria-expanded="false" aria-controls="tip-panel-seche">
+            <span>Réussir sa sèche</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+          </button></h3>
+          <div class="tip-panel" id="tip-panel-seche" role="region" aria-labelledby="tip-btn-seche" hidden>
+            <p>Une sèche qui marche, c'est un <strong>déficit modéré tenu dans la durée</strong>, pas une famine de deux semaines. Visez une perte d'environ <strong>0,5 à 1 % de votre poids par semaine</strong> au maximum.</p>
+            <ul>
+              <li><strong>Gardez les charges lourdes</strong> à l'entraînement : c'est le signal qui dit à votre corps de conserver le muscle.</li>
+              <li>Protéines hautes, légumes à volonté pour le volume dans l'assiette, et marchez plus au quotidien.</li>
+              <li>Pesez-vous dans les mêmes conditions et jugez la <strong>moyenne de la semaine</strong>, pas le chiffre d'un matin.</li>
+              <li>Si la fatigue, la faim ou la perte de force deviennent fortes, ralentissez : mieux vaut une sèche plus longue qu'un craquage.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <h3><button type="button" class="tip-toggle" id="tip-btn-masse" aria-expanded="false" aria-controls="tip-panel-masse">
+            <span>Prise de masse propre</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+          </button></h3>
+          <div class="tip-panel" id="tip-panel-masse" role="region" aria-labelledby="tip-btn-masse" hidden>
+            <p>Un <strong>léger surplus</strong> suffit : environ 200 à 300 kcal au-dessus de votre dépense. Manger beaucoup plus ne construit pas plus de muscle, ça ajoute surtout du gras à reperdre ensuite.</p>
+            <ul>
+              <li>Visez une prise d'environ <strong>0,25 à 0,5 % de votre poids par semaine</strong> pour un pratiquant intermédiaire, un peu plus si vous débutez.</li>
+              <li>Le vrai moteur, c'est la <strong>progression à l'entraînement</strong> : charges, répétitions ou séries en hausse semaine après semaine.</li>
+              <li>Si manger plus est difficile, ajoutez des aliments denses : huile d'olive, oléagineux, lait entier, smoothies.</li>
+              <li>Surveillez votre tour de taille : s'il grimpe vite alors que les perfs stagnent, réduisez un peu le surplus.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <h3><button type="button" class="tip-toggle" id="tip-btn-hydratation" aria-expanded="false" aria-controls="tip-panel-hydratation">
+            <span>Hydratation</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+          </button></h3>
+          <div class="tip-panel" id="tip-panel-hydratation" role="region" aria-labelledby="tip-btn-hydratation" hidden>
+            <p>Un repère simple : environ <strong>30 à 40 ml d'eau par kilo de poids de corps et par jour</strong>, davantage les jours d'entraînement ou de chaleur. La soif et une urine jaune pâle sont de bons indicateurs au quotidien.</p>
+            <ul>
+              <li>Gardez une gourde avec vous : on boit plus quand l'eau est sous les yeux.</li>
+              <li>Buvez régulièrement pendant la séance, sans attendre d'avoir très soif.</li>
+              <li>Une légère déshydratation suffit à faire baisser les performances et la concentration.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <h3><button type="button" class="tip-toggle" id="tip-btn-sommeil" aria-expanded="false" aria-controls="tip-panel-sommeil">
+            <span>Sommeil et récupération</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+          </button></h3>
+          <div class="tip-panel" id="tip-panel-sommeil" role="region" aria-labelledby="tip-btn-sommeil" hidden>
+            <p>Le muscle se construit entre les séances. Visez <strong>7 à 9 heures de sommeil</strong> : en dessous, la faim augmente, les performances baissent et la récupération ralentit, en sèche comme en masse.</p>
+            <ul>
+              <li>Horaires réguliers, chambre fraîche et sombre, écrans réduits avant de dormir.</li>
+              <li>Évitez la caféine en fin de journée si vous êtes sensible.</li>
+              <li>Programmez de vrais jours de repos : progresser, c'est alterner effort et récupération.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <h3><button type="button" class="tip-toggle" id="tip-btn-creatine" aria-expanded="false" aria-controls="tip-panel-creatine">
+            <span>La créatine, sans mythe</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+          </button></h3>
+          <div class="tip-panel" id="tip-panel-creatine" role="region" aria-labelledby="tip-btn-creatine" hidden>
+            <p>La créatine monohydrate est le complément le plus étudié en musculation. Elle aide à <strong>produire un peu plus d'efforts courts et intenses</strong>, ce qui, répété semaine après semaine, soutient la progression. Ce n'est ni un produit dopant ni une promesse miracle.</p>
+            <ul>
+              <li>Dose usuelle : <strong>3 à 5 g par jour</strong>, tous les jours, à l'heure qui vous arrange. Pas besoin de phase de charge.</li>
+              <li>Elle peut faire prendre 1 à 2 kg d'eau dans le muscle au début : c'est normal, ce n'est pas du gras.</li>
+              <li>Buvez suffisamment, et choisissez une créatine monohydrate simple, sans mélanges coûteux.</li>
+              <li>En cas de souci de santé ou de traitement, demandez l'avis d'un professionnel avant d'en prendre.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <p class="tips-disclaimer">Conseils généraux à titre informatif : ce n'est pas un avis médical. Pour un suivi personnalisé, parlez-en à un professionnel de santé.</p>
+    </div>
+
+    <!-- Boutiques fréquentées -->
+    <div class="step" id="step-shops">
+      <h2>Mes boutiques</h2>
+      <p class="screen-intro">Vos sites d'achat habituels, ouverts dans un nouvel onglet.</p>
+      <div class="shop-grid">
+        <a class="shop-card" href="https://www.gymshark.com" target="_blank" rel="noopener noreferrer">
+          <span class="shop-name">Gymshark</span>
+          <span class="shop-desc">Vêtements et accessoires de sport</span>
+          <span class="shop-open" aria-hidden="true">↗</span>
+        </a>
+        <a class="shop-card" href="https://www.prozis.com" target="_blank" rel="noopener noreferrer">
+          <span class="shop-name">Prozis</span>
+          <span class="shop-desc">Nutrition sportive et équipements</span>
+          <span class="shop-open" aria-hidden="true">↗</span>
+        </a>
+        <a class="shop-card" href="https://www.nutrimuscle.com" target="_blank" rel="noopener noreferrer">
+          <span class="shop-name">Nutrimuscle</span>
+          <span class="shop-desc">Compléments et nutrition sportive</span>
+          <span class="shop-open" aria-hidden="true">↗</span>
+        </a>
+        <a class="shop-card" href="https://www.bulk.com" target="_blank" rel="noopener noreferrer">
+          <span class="shop-name">Bulk</span>
+          <span class="shop-desc">Protéines et nutrition sportive</span>
+          <span class="shop-open" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Profil : résumé local, sans compte -->
+    <div class="step" id="step-profile">
+      <h2>Mon profil</h2>
+      <p class="screen-intro">Vos données restent sur cet appareil, sans compte ni envoi.</p>
+
+      <p class="history-empty" id="profile-empty" hidden>Aucun bilan enregistré pour le moment. Générez votre premier bilan depuis l'accueil, il apparaîtra ici.</p>
+
+      <div id="profile-content" hidden>
+        <div class="profile-card">
+          <h3>Dernier bilan</h3>
+          <dl class="profile-list">
+            <div><dt>Date</dt><dd id="profile-date">--</dd></div>
+            <div><dt>Poids</dt><dd id="profile-weight">--</dd></div>
+            <div><dt>Objectif</dt><dd id="profile-goal">--</dd></div>
+            <div><dt>Calories cibles</dt><dd id="profile-calories">--</dd></div>
+            <div><dt>IMC · PDC</dt><dd id="profile-imc">--</dd></div>
+          </dl>
+          <p class="profile-count" id="profile-count"></p>
+        </div>
+
+        <div class="nav-btns nav-btns-stack">
+          <button type="button" class="btn btn-primary btn-full" id="btn-profile-last">Revoir mon dernier bilan</button>
+          <button type="button" class="btn btn-secondary btn-full" id="btn-profile-export">Exporter mon suivi en CSV</button>
+          <button type="button" class="btn btn-ghost" id="btn-profile-clear">Effacer mes données</button>
+        </div>
+      </div>
+      <p class="copy-feedback" id="profile-feedback" aria-live="polite"></p>
+    </div>
+
   </div>
 
 </div>
 
-<script src="app.js?v=20261215-1" defer></script>
+<!-- Barre de navigation « glass » flottante, masquée pendant le formulaire -->
+<nav class="glass-nav" id="glass-nav" aria-label="Navigation principale">
+  <button type="button" class="glass-tab is-active" data-tab="home" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/></svg>
+    <span>Accueil</span>
+  </button>
+  <button type="button" class="glass-tab" data-tab="history">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V10h3.2v10Zm6.4 0V4h3.2v16Zm6.4 0v-7H20v7Z"/></svg>
+    <span>Suivi</span>
+  </button>
+  <button type="button" class="glass-tab" data-tab="tips">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8a6.2 6.2 0 0 1 3.6 11.2c-.7.5-1.1 1-1.1 1.9H9.5c0-.9-.4-1.4-1.1-1.9A6.2 6.2 0 0 1 12 2.8ZM9.5 17.9h5v1.3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1Zm.8 3.3h3.4l-.6 1H10.9Z"/></svg>
+    <span>Conseils</span>
+  </button>
+  <button type="button" class="glass-tab" data-tab="shops">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8h12l-1.1 12.1a1 1 0 0 1-1 .9H8.1a1 1 0 0 1-1-.9L6 8Zm3.5 0V6.5a2.5 2.5 0 0 1 5 0V8h-2V6.5a.5.5 0 0 0-1 0V8Z"/></svg>
+    <span>Boutiques</span>
+  </button>
+  <button type="button" class="glass-tab" data-tab="profile">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12.2a4.4 4.4 0 1 1 0-8.8 4.4 4.4 0 0 1 0 8.8Zm0 2c4.4 0 8 2.2 8 5v1.8H4V19.2c0-2.8 3.6-5 8-5Z"/></svg>
+    <span>Profil</span>
+  </button>
+</nav>
+
+<script src="app.js?v=20261215-3" defer></script>
 </body>
 </html>

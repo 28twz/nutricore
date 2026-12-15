@@ -240,51 +240,6 @@ input[type="number"]::-webkit-inner-spin-button:hover {
   margin: 0 auto 2px;
 }
 
-/* Pied de page discret de l'accueil : liens vers les boutiques fréquentées */
-.home-footer {
-  margin-top: 36px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-color);
-  text-align: center;
-}
-
-.home-footer-label {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--text-muted);
-  opacity: 0.75;
-  margin-bottom: 8px;
-}
-
-.home-footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 4px 10px;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-}
-
-.home-footer-links a {
-  color: var(--text-muted);
-  text-decoration: none;
-  padding: 4px 2px;
-  transition: color 0.2s ease;
-}
-
-.home-footer-links a:hover,
-.home-footer-links a:focus-visible {
-  color: var(--primary-yellow);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.home-footer-links span {
-  opacity: 0.5;
-}
-
 /* Encadré discret d'installation PWA, sur l'accueil uniquement */
 .install-hint {
   margin-top: 28px;
@@ -1118,6 +1073,284 @@ input:focus, select:focus {
   }
 }
 
+/* Écrans Boutiques et Profil */
+.screen-intro {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin: -10px 0 20px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 560px) {
+  .shop-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.shop-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 76px;
+  padding: 16px 42px 16px 18px;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  color: var(--text-main);
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.shop-card:hover {
+  border-color: var(--primary-yellow);
+  transform: translateY(-1px);
+}
+
+.shop-name {
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+
+.shop-desc {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.shop-open {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  color: var(--primary-yellow);
+  font-size: 1rem;
+}
+
+.profile-card {
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 6px;
+}
+
+.profile-card h3 {
+  font-size: 0.98rem;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  font-weight: 600;
+  color: var(--primary-yellow);
+  margin-bottom: 12px;
+}
+
+.profile-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+}
+
+.profile-list dt {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.profile-list dd {
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.profile-count {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-color);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+/* Écran Conseils : fiches dépliables */
+.tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tip-card {
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.tip-card h3 {
+  font-size: 1rem;
+}
+
+.tip-toggle {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.tip-toggle:hover {
+  color: var(--primary-yellow);
+}
+
+.tip-chevron {
+  color: var(--primary-yellow);
+  font-size: 1.15rem;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.tip-toggle[aria-expanded="true"] .tip-chevron {
+  transform: rotate(180deg);
+}
+
+.tip-panel {
+  padding: 0 18px 16px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.tip-panel[hidden] {
+  display: none;
+}
+
+.tip-panel p {
+  margin-bottom: 10px;
+}
+
+.tip-panel ul {
+  padding-left: 18px;
+}
+
+.tip-panel li {
+  margin-bottom: 6px;
+}
+
+.tip-panel li:last-child {
+  margin-bottom: 0;
+}
+
+.tip-panel strong {
+  color: var(--text-main);
+}
+
+.tips-disclaimer {
+  margin-top: 18px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+/* Barre de navigation « glass » flottante (verre dépoli) */
+body.has-glass-nav {
+  /* Réserve la place de la barre pour ne jamais recouvrir le contenu ;
+     le centrage vertical de l'accueil se fait dans l'espace restant. */
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+}
+
+.glass-nav {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  width: min(520px, calc(100% - 24px));
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(38, 38, 38, 0.55);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  z-index: 50;
+}
+
+.glass-nav[hidden] {
+  display: none;
+}
+
+.glass-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 2px;
+  background: none;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #C9C9C9;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.glass-tab svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.glass-tab span {
+  white-space: nowrap;
+}
+
+/* Cinq onglets sur mobile étroit : libellés resserrés, cibles conservées */
+@media (max-width: 380px) {
+  .glass-tab {
+    font-size: 0.62rem;
+  }
+
+  .glass-tab svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.glass-tab:hover {
+  color: #FFFFFF;
+}
+
+.glass-tab.is-active {
+  background: rgba(255, 255, 255, 0.13);
+  color: var(--primary-yellow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
 /* Respect de la préférence système "réduire les animations" */
 @media (prefers-reduced-motion: reduce) {
   .slide-in-right,
@@ -1133,13 +1366,18 @@ input:focus, select:focus {
   .btn,
   .app-card,
   .history-delete-btn,
+  .glass-tab,
+  .shop-card,
+  .tip-toggle,
+  .tip-chevron,
   input,
   select {
     transition: none;
   }
 
   .option-card:hover,
-  .btn-primary:hover {
+  .btn-primary:hover,
+  .shop-card:hover {
     transform: none;
   }
 }

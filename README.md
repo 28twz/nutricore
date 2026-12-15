@@ -18,7 +18,8 @@ Le projet est un site statique sans dépendance ni étape de build :
 
 ## 🌟 Fonctionnalités Principales
 
-- **Page d'Accueil (Landing Page)** : Présentation moderne et épurée de la marque NutriCore, avec en pied de page discret des liens vers les boutiques fréquentées (Gymshark, Prozis, Nutrimuscle, Bulk), ouverts dans un nouvel onglet.
+- **Page d'Accueil (Landing Page)** : Présentation moderne et épurée de la marque NutriCore, centrée verticalement à l'écran.
+- **Barre de navigation « glass »** : barre flottante en pilule arrondie en bas de l'écran, effet verre dépoli (`backdrop-filter`), onglet actif en jaune, avec cinq onglets — **Accueil**, **Suivi**, **Conseils** au centre (fiches nutrition dépliables : protéines, sèche, prise de masse propre, hydratation, sommeil et récupération, créatine, avec mention qu'il s'agit de conseils généraux et non d'un avis médical), **Boutiques** (cartes Gymshark, Prozis, Nutrimuscle et Bulk, ouvertes dans un nouvel onglet) et **Profil** (résumé du dernier bilan, nombre de bilans, export CSV et effacement des données, le tout depuis les données locales, sans compte). La barre est masquée pendant le formulaire en 3 étapes et l'écran de chargement pour ne pas gêner le parcours.
 - **Formulaire par Étapes (Wizard / Onboarding)** :
   - **Barre de progression dynamique** (33 %, 66 %, 100 %) offrant un retour visuel en temps réel.
   - **Mensurations** (Sexe, Âge, Taille, Poids).

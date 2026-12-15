@@ -195,7 +195,36 @@ function startWizard() {
   goToStep(1, 'next');
 }
 
+// Barre de navigation « glass » : visible sur les écrans principaux,
+// masquée pendant le formulaire en 3 étapes et le chargement.
+const GLASS_TAB_BY_STEP = {
+  home: 'home',
+  dashboard: 'home',
+  history: 'history',
+  tips: 'tips',
+  shops: 'shops',
+  profile: 'profile'
+};
+
+function updateGlassNav(stepNumber) {
+  const nav = el('glass-nav');
+  if (!nav) return;
+  const activeTab = GLASS_TAB_BY_STEP[stepNumber] || null;
+  nav.hidden = !activeTab;
+  document.body.classList.toggle('has-glass-nav', Boolean(activeTab));
+  nav.querySelectorAll('.glass-tab').forEach((tab) => {
+    const isActive = tab.dataset.tab === activeTab;
+    tab.classList.toggle('is-active', isActive);
+    if (isActive) {
+      tab.setAttribute('aria-current', 'page');
+    } else {
+      tab.removeAttribute('aria-current');
+    }
+  });
+}
+
 function goToStep(stepNumber, direction = 'next') {
+  updateGlassNav(stepNumber);
   document.querySelectorAll('.step').forEach((step) => {
     step.classList.remove('active', 'slide-in-right', 'slide-in-left');
   });
@@ -801,6 +830,74 @@ function showHistory() {
   goToStep('history', 'next');
 }
 
+function showHome() {
+  progressHeader.hidden = true;
+  refreshSavedActions();
+  goToStep('home', 'prev');
+}
+
+function showTips() {
+  progressHeader.hidden = true;
+  goToStep('tips', 'next');
+}
+
+function showShops() {
+  progressHeader.hidden = true;
+  goToStep('shops', 'next');
+}
+
+// Profil : résumé du dernier bilan et du suivi, depuis les données locales.
+function renderProfile() {
+  const history = loadHistory();
+  const latest = history[history.length - 1];
+  const saved = loadSaved();
+  const inputs = latest ? latest.inputs : (saved ? saved.inputs : null);
+  const result = latest ? latest.result : (saved ? saved.result : null);
+  const savedAt = latest ? latest.savedAt : (saved ? saved.savedAt : null);
+
+  el('profile-empty').hidden = Boolean(result);
+  el('profile-content').hidden = !result;
+  if (!result || !inputs) return;
+
+  el('profile-date').textContent = savedAt ? formatEntryDate(savedAt) : 'Date inconnue';
+  el('profile-weight').textContent = formatKg(inputs.weightKg);
+  el('profile-goal').textContent = GOAL_LABELS[inputs.goal] || inputs.goal;
+  el('profile-calories').textContent = `${result.targetCalories} kcal / jour`;
+  el('profile-imc').textContent = `${result.imc.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${result.imcCategory}) · ${formatPdc(inputs)}`;
+  el('profile-count').textContent = history.length > 1
+    ? `${history.length} bilans enregistrés dans votre suivi, sur cet appareil.`
+    : '1 bilan enregistré dans votre suivi, sur cet appareil.';
+  el('btn-profile-export').hidden = history.length === 0;
+}
+
+function showProfile() {
+  progressHeader.hidden = true;
+  renderProfile();
+  goToStep('profile', 'next');
+}
+
+let profileFeedbackTimer = null;
+
+function showProfileFeedback(message) {
+  const feedback = el('profile-feedback');
+  feedback.textContent = message;
+  clearTimeout(profileFeedbackTimer);
+  profileFeedbackTimer = setTimeout(() => { feedback.textContent = ''; }, 2600);
+}
+
+function confirmClearProfileData() {
+  askConfirm(
+    'Effacer mes données ?',
+    'Tout votre suivi (historique des bilans et dernier bilan sauvegardé) sera définitivement supprimé de cet appareil.',
+    'Tout effacer',
+    () => {
+      clearSavedData();
+      renderProfile();
+      showProfileFeedback('Données effacées.');
+    }
+  );
+}
+
 function showHistoryFeedback(message) {
   historyFeedback.textContent = message;
   clearTimeout(historyFeedbackTimer);
@@ -1067,6 +1164,7 @@ function resetForm() {
   }
   refreshSavedActions();
   refreshInstallHint();
+  updateGlassNav('home');
   registerServiceWorker();
 })();
 
@@ -1080,6 +1178,33 @@ el('btn-history-home').addEventListener('click', showHistory);
 el('btn-history-dashboard').addEventListener('click', showHistory);
 el('btn-history-back').addEventListener('click', resetForm);
 el('btn-export-csv').addEventListener('click', exportHistoryCsv);
+el('btn-profile-last').addEventListener('click', showLastResult);
+el('btn-profile-export').addEventListener('click', () => {
+  exportHistoryCsv();
+  showProfileFeedback('Historique exporté en CSV.');
+});
+el('btn-profile-clear').addEventListener('click', confirmClearProfileData);
+
+// Fiches Conseils dépliables (plusieurs peuvent rester ouvertes)
+document.querySelectorAll('.tip-toggle').forEach((toggle) => {
+  toggle.addEventListener('click', () => {
+    const panel = el(toggle.getAttribute('aria-controls'));
+    const willOpen = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(willOpen));
+    if (panel) panel.hidden = !willOpen;
+  });
+});
+
+// Onglets de la barre de navigation « glass »
+document.querySelectorAll('.glass-tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    if (tab.dataset.tab === 'home') showHome();
+    else if (tab.dataset.tab === 'history') showHistory();
+    else if (tab.dataset.tab === 'tips') showTips();
+    else if (tab.dataset.tab === 'shops') showShops();
+    else if (tab.dataset.tab === 'profile') showProfile();
+  });
+});
 el('btn-clear-history').addEventListener('click', confirmClearHistory);
 copyBtn.addEventListener('click', copyOrShareBilan);
 el('btn-install').addEventListener('click', installApp);
