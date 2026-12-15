@@ -852,7 +852,64 @@ function showTips() {
 
 function showShops() {
   progressHeader.hidden = true;
+  refreshShopsHeader();
+  filterShops();
   goToStep('shops', 'next');
+}
+
+// --- Écran Boutiques inspiré de Shop : recherche + catégories ---
+// Accès uniquement : aucun prix, aucun produit, aucune note inventée.
+
+let activeShopFilter = 'all';
+
+function normalizeShopText(text) {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function refreshShopsHeader() {
+  const profile = loadProfile();
+  renderAvatar('shops-avatar-img', 'shops-avatar-initials', profile);
+  el('btn-shops-avatar').setAttribute('aria-label',
+    profile.firstName ? `Ouvrir le profil de ${profile.firstName}` : 'Ouvrir mon profil');
+}
+
+function filterShops() {
+  const query = normalizeShopText(el('shops-search').value);
+  const tokens = query ? query.split(/\s+/) : [];
+  let visibleCount = 0;
+
+  document.querySelectorAll('#shop-list .shop-card').forEach((card) => {
+    const categories = (card.dataset.shopCategories || '').split(/\s+/);
+    const matchesCategory = activeShopFilter === 'all' || categories.includes(activeShopFilter);
+    const haystack = normalizeShopText([
+      card.dataset.shopName,
+      card.dataset.shopSearch,
+      card.textContent
+    ].join(' '));
+    const matchesSearch = tokens.every((token) => haystack.includes(token));
+    const visible = matchesCategory && matchesSearch;
+    card.hidden = !visible;
+    if (visible) visibleCount += 1;
+  });
+
+  el('shops-empty').hidden = visibleCount !== 0;
+  el('shops-results-count').textContent = visibleCount === 1
+    ? '1 boutique affichée'
+    : `${visibleCount} boutiques affichées`;
+}
+
+function selectShopFilter(button) {
+  activeShopFilter = button.dataset.shopFilter || 'all';
+  document.querySelectorAll('.shop-chip').forEach((chip) => {
+    const isActive = chip === button;
+    chip.classList.toggle('is-active', isActive);
+    chip.setAttribute('aria-pressed', String(isActive));
+  });
+  filterShops();
 }
 
 
@@ -1447,6 +1504,11 @@ el('profile-form').addEventListener('submit', submitProfileForm);
 el('profile-photo-input').addEventListener('change', handleProfilePhotoChange);
 el('btn-profile-photo-remove').addEventListener('click', removeProfilePhoto);
 el('btn-home-avatar').addEventListener('click', showProfile);
+el('btn-shops-avatar').addEventListener('click', showProfile);
+el('shops-search').addEventListener('input', filterShops);
+document.querySelectorAll('.shop-chip').forEach((chip) => {
+  chip.addEventListener('click', () => selectShopFilter(chip));
+});
 
 // Fiches Conseils dépliables (plusieurs peuvent rester ouvertes)
 document.querySelectorAll('.tip-toggle').forEach((toggle) => {

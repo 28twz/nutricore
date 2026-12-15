@@ -18,7 +18,7 @@
   <!-- Favicon SVG inline : éclair jaune sur fond noir, aucun fichier externe -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23121212'/%3E%3Cpath d='M55 8 L22 56 L44 56 L38 92 L78 40 L54 40 Z' fill='%23FFDE00'/%3E%3C/svg%3E">
 
-  <link rel="stylesheet" href="style.css?v=20261215-4">
+  <link rel="stylesheet" href="style.css?v=20261215-5">
 </head>
 <body>
 
@@ -422,32 +422,110 @@
       <p class="tips-disclaimer">Conseils généraux à titre informatif : ce n'est pas un avis médical. Pour un suivi personnalisé, parlez-en à un professionnel de santé.</p>
     </div>
 
-    <!-- Boutiques fréquentées -->
+    <!-- Boutiques fréquentées, présentation inspirée de l'appli Shop -->
     <div class="step" id="step-shops">
-      <h2>Mes boutiques</h2>
-      <p class="screen-intro">Vos sites d'achat habituels, ouverts dans un nouvel onglet.</p>
-      <div class="shop-grid">
-        <a class="shop-card" href="https://www.gymshark.com" target="_blank" rel="noopener noreferrer">
-          <span class="shop-name">Gymshark</span>
-          <span class="shop-desc">Vêtements et accessoires de sport</span>
-          <span class="shop-open" aria-hidden="true">↗</span>
-        </a>
-        <a class="shop-card" href="https://www.prozis.com" target="_blank" rel="noopener noreferrer">
-          <span class="shop-name">Prozis</span>
-          <span class="shop-desc">Nutrition sportive et équipements</span>
-          <span class="shop-open" aria-hidden="true">↗</span>
-        </a>
-        <a class="shop-card" href="https://www.nutrimuscle.com" target="_blank" rel="noopener noreferrer">
-          <span class="shop-name">Nutrimuscle</span>
-          <span class="shop-desc">Compléments et nutrition sportive</span>
-          <span class="shop-open" aria-hidden="true">↗</span>
-        </a>
-        <a class="shop-card" href="https://www.bulk.com" target="_blank" rel="noopener noreferrer">
-          <span class="shop-name">Bulk</span>
-          <span class="shop-desc">Protéines et nutrition sportive</span>
-          <span class="shop-open" aria-hidden="true">↗</span>
-        </a>
+      <h2 class="sr-only">Mes boutiques</h2>
+
+      <div class="shops-topbar">
+        <button type="button" class="avatar-button shops-avatar-button" id="btn-shops-avatar" aria-label="Ouvrir mon profil">
+          <img class="avatar-img" id="shops-avatar-img" alt="" hidden>
+          <span class="avatar-initials" id="shops-avatar-initials" aria-hidden="true">NC</span>
+        </button>
+        <div class="shops-search-wrap">
+          <svg class="shops-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.8 3.5a7.3 7.3 0 1 0 4.5 13.1l4.9 4.9 1.6-1.6-4.9-4.9a7.3 7.3 0 0 0-6.1-11.5Zm0 2.2a5.1 5.1 0 1 1 0 10.2 5.1 5.1 0 0 1 0-10.2Z"/></svg>
+          <label class="sr-only" for="shops-search">Rechercher une boutique</label>
+          <input type="search" id="shops-search" placeholder="Rechercher une boutique" autocomplete="off" enterkeyhint="search">
+        </div>
       </div>
+
+      <div class="shop-chips" role="group" aria-label="Filtrer les boutiques par catégorie">
+        <button type="button" class="shop-chip is-active" data-shop-filter="all" aria-pressed="true">Toutes</button>
+        <button type="button" class="shop-chip" data-shop-filter="vetements" aria-pressed="false">Vêtements</button>
+        <button type="button" class="shop-chip" data-shop-filter="nutrition" aria-pressed="false">Nutrition</button>
+        <button type="button" class="shop-chip" data-shop-filter="complements" aria-pressed="false">Compléments</button>
+      </div>
+
+      <p class="sr-only" id="shops-results-count" aria-live="polite"></p>
+
+      <div class="shop-list" id="shop-list">
+        <article class="shop-card" data-shop-name="Gymshark" data-shop-categories="vetements" data-shop-search="gymshark vetements vêtements t-shirts shorts accessoires sport">
+          <div class="shop-card-head">
+            <span class="shop-avatar" aria-hidden="true">G</span>
+            <div class="shop-head-text">
+              <h3 class="shop-name">Gymshark</h3>
+              <p class="shop-desc">Vêtements et accessoires de sport</p>
+            </div>
+          </div>
+          <div class="shop-tiles" aria-label="Catégories Gymshark">
+            <a class="shop-tile shop-tile-a" href="https://www.gymshark.com" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Gymshark, catégorie T-shirts, dans un nouvel onglet"><span class="shop-tile-mark" aria-hidden="true">G</span><span class="shop-tile-label">T-shirts</span></a>
+            <a class="shop-tile shop-tile-b" href="https://www.gymshark.com" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Gymshark, catégorie Shorts, dans un nouvel onglet"><span class="shop-tile-mark" aria-hidden="true">G</span><span class="shop-tile-label">Shorts</span></a>
+            <a class="shop-tile shop-tile-c" href="https://www.gymshark.com" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Gymshark, catégorie Accessoires, dans un nouvel onglet"><span class="shop-tile-mark" aria-hidden="true">G</span><span class="shop-tile-label">Accessoires</span></a>
+          </div>
+          <a class="shop-browse" href="https://www.gymshark.com" target="_blank" rel="noopener noreferrer" aria-label="Parcourir tout Gymshark dans un nouvel onglet">
+            <span>Parcourir tout</span>
+            <span class="shop-browse-arrow" aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="shop-card" data-shop-name="Prozis" data-shop-categories="nutrition complements" data-shop-search="prozis nutrition compléments whey snacks equipement équipement">
+          <div class="shop-card-head">
+            <span class="shop-avatar" aria-hidden="true">P</span>
+            <div class="shop-head-text">
+              <h3 class="shop-name">Prozis</h3>
+              <p class="shop-desc">Nutrition sportive et équipements</p>
+            </div>
+          </div>
+          <div class="shop-tiles" aria-label="Catégories Prozis">
+            <a class="shop-tile shop-tile-b" href="https://www.prozis.com" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Prozis, catégorie Whey, dans un nouvel onglet"><span class="shop-tile-mark" aria-hidden="true">P</span><span class="shop-tile-label">Whey</span></a>
+            <a class="shop-tile shop-tile-c" href="https://www.prozis.com" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Prozis, catégorie Snacks, dans un nouvel onglet"><span class="shop-tile-mark" aria-hidden="true">P</span><span class="shop-tile-label">Snacks</span></a>
+            <a class="shop-tile shop-tile-a" href="https://www.prozis.com" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Prozis, catégorie Équipement, dans un nouvel onglet"><span class="shop-tile-mark" aria-hidden="true">P</span><span class="shop-tile-label">Équipement</span></a>
+          </div>
+          <a class="shop-browse" href="https://www.prozis.com" target="_blank" rel="noopener noreferrer" aria-label="Parcourir tout Prozis dans un nouvel onglet">
+            <span>Parcourir tout</span>
+            <span class="shop-browse-arrow" aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="shop-card" data-shop-name="Nutrimuscle" data-shop-categories="nutrition complements" data-shop-search="nutrimuscle nutrition compléments proteines protéines creatine créatine vitamines">
+          <div class="shop-card-head">
+            <span class="shop-avatar" aria-hidden="true">N</span>
+            <div class="shop-head-text">
+              <h3 class="shop-name">Nutrimuscle</h3>
+              <p class="shop-desc">Compléments et nutrition sportive</p>
+            </div>
+          </div>
+          <div class="shop-tiles" aria-label="Catégories Nutrimuscle">
+            <a class="shop-tile shop-tile-c" href="https://www.nutrimuscle.com" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Nutrimuscle, catégorie Protéines, dans un nouvel onglet"><span class="shop-tile-mark" aria-hidden="true">N</span><span class="shop-tile-label">Protéines</span></a>
+            <a class="shop-tile shop-tile-a" href="https://www.nutrimuscle.com" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Nutrimuscle, catégorie Créatine, dans un nouvel onglet"><span class="shop-tile-mark" aria-hidden="true">N</span><span class="shop-tile-label">Créatine</span></a>
+            <a class="shop-tile shop-tile-b" href="https://www.nutrimuscle.com" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Nutrimuscle, catégorie Vitamines, dans un nouvel onglet"><span class="shop-tile-mark" aria-hidden="true">N</span><span class="shop-tile-label">Vitamines</span></a>
+          </div>
+          <a class="shop-browse" href="https://www.nutrimuscle.com" target="_blank" rel="noopener noreferrer" aria-label="Parcourir tout Nutrimuscle dans un nouvel onglet">
+            <span>Parcourir tout</span>
+            <span class="shop-browse-arrow" aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="shop-card" data-shop-name="Bulk" data-shop-categories="nutrition complements" data-shop-search="bulk nutrition compléments proteines protéines creatine créatine barres">
+          <div class="shop-card-head">
+            <span class="shop-avatar" aria-hidden="true">B</span>
+            <div class="shop-head-text">
+              <h3 class="shop-name">Bulk</h3>
+              <p class="shop-desc">Protéines et nutrition sportive</p>
+            </div>
+          </div>
+          <div class="shop-tiles" aria-label="Catégories Bulk">
+            <a class="shop-tile shop-tile-a" href="https://www.bulk.com" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Bulk, catégorie Protéines, dans un nouvel onglet"><span class="shop-tile-mark" aria-hidden="true">B</span><span class="shop-tile-label">Protéines</span></a>
+            <a class="shop-tile shop-tile-b" href="https://www.bulk.com" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Bulk, catégorie Créatine, dans un nouvel onglet"><span class="shop-tile-mark" aria-hidden="true">B</span><span class="shop-tile-label">Créatine</span></a>
+            <a class="shop-tile shop-tile-c" href="https://www.bulk.com" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir Bulk, catégorie Barres, dans un nouvel onglet"><span class="shop-tile-mark" aria-hidden="true">B</span><span class="shop-tile-label">Barres</span></a>
+          </div>
+          <a class="shop-browse" href="https://www.bulk.com" target="_blank" rel="noopener noreferrer" aria-label="Parcourir tout Bulk dans un nouvel onglet">
+            <span>Parcourir tout</span>
+            <span class="shop-browse-arrow" aria-hidden="true">→</span>
+          </a>
+        </article>
+      </div>
+
+      <p class="shops-empty" id="shops-empty" hidden>Aucune boutique ne correspond à votre recherche. Essayez un autre mot ou la catégorie « Toutes ».</p>
     </div>
 
     <!-- Profil local : infos optionnelles, photo et résumé, sans compte -->
@@ -576,6 +654,6 @@
   </button>
 </nav>
 
-<script src="app.js?v=20261215-4" defer></script>
+<script src="app.js?v=20261215-5" defer></script>
 </body>
 </html>

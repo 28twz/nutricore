@@ -1081,55 +1081,283 @@ input:focus, select:focus {
   margin: -10px 0 20px;
 }
 
-.shop-grid {
-  display: grid;
-  grid-template-columns: 1fr;
+/* Écran Boutiques inspiré de Shop : recherche, puces et grandes cartes.
+   Aucun prix ni produit : uniquement des accès vers les sites. */
+.shops-topbar {
+  display: flex;
+  align-items: center;
   gap: 12px;
+  margin-bottom: 16px;
 }
 
-@media (min-width: 560px) {
-  .shop-grid {
-    grid-template-columns: 1fr 1fr;
-  }
+.shops-topbar .shops-avatar-button {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px;
+}
+
+.shops-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.shops-search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  fill: var(--text-muted);
+  pointer-events: none;
+}
+
+.shops-search-wrap input[type="search"] {
+  width: 100%;
+  min-height: 52px;
+  padding: 13px 18px 13px 46px;
+  border-radius: 999px;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-size: 1rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.shops-search-wrap input[type="search"]::placeholder {
+  color: var(--text-muted);
+}
+
+.shop-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 10px;
+  margin: 0 -2px 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.shop-chips::-webkit-scrollbar,
+.shop-tiles::-webkit-scrollbar {
+  display: none;
+}
+
+.shop-chip {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background-color: var(--input-bg);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.shop-chip:hover {
+  border-color: var(--primary-yellow);
+}
+
+.shop-chip.is-active {
+  background-color: var(--primary-yellow);
+  border-color: var(--primary-yellow);
+  color: #121212;
+}
+
+.shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .shop-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-height: 76px;
-  padding: 16px 42px 16px 18px;
+  padding: 20px;
   background-color: var(--input-bg);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius);
+  border-radius: 26px;
   color: var(--text-main);
-  text-decoration: none;
-  transition: border-color 0.2s ease, transform 0.15s ease;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
 }
 
-.shop-card:hover {
-  border-color: var(--primary-yellow);
-  transform: translateY(-1px);
+.shop-card[hidden] {
+  display: none;
+}
+
+.shop-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.shop-avatar {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(150deg, #4a4a4a, #2b2b2b);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--primary-yellow);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.shop-head-text {
+  min-width: 0;
 }
 
 .shop-name {
-  font-weight: 700;
-  font-size: 1.02rem;
+  font-weight: 750;
+  font-size: 1.18rem;
+  line-height: 1.2;
 }
 
 .shop-desc {
   color: var(--text-muted);
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   line-height: 1.4;
+  margin-top: 2px;
 }
 
-.shop-open {
+.shop-tiles {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  margin: 0 -2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.shop-tile {
+  position: relative;
+  flex: 0 0 126px;
+  height: 132px;
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 14px;
+  color: var(--text-main);
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  scroll-snap-align: start;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.shop-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 222, 0, 0.65);
+}
+
+.shop-tile-a {
+  background:
+    radial-gradient(120px 90px at 85% 0%, rgba(255, 222, 0, 0.34), transparent 70%),
+    linear-gradient(155deg, #3a3410, #1c1c1c 72%);
+}
+
+.shop-tile-b {
+  background:
+    radial-gradient(120px 90px at 10% 0%, rgba(255, 222, 0, 0.22), transparent 70%),
+    linear-gradient(155deg, #333333, #171717 75%);
+}
+
+.shop-tile-c {
+  background:
+    radial-gradient(130px 100px at 90% 100%, rgba(255, 179, 0, 0.26), transparent 72%),
+    linear-gradient(155deg, #2e2a18, #191919 74%);
+}
+
+.shop-tile-mark {
   position: absolute;
-  top: 14px;
-  right: 16px;
+  top: 8px;
+  right: 14px;
+  font-size: 3.2rem;
+  line-height: 1;
+  font-weight: 800;
+  color: rgba(255, 222, 0, 0.16);
+}
+
+.shop-tile-label {
+  position: relative;
+  font-weight: 700;
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+
+.shop-browse {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  margin-top: 8px;
+  padding-top: 14px;
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 1.28rem;
+  font-weight: 750;
+  letter-spacing: -0.2px;
+  transition: color 0.2s ease;
+}
+
+.shop-browse:hover {
   color: var(--primary-yellow);
-  font-size: 1rem;
+}
+
+.shop-browse-arrow {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #383838;
+  color: var(--primary-yellow);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.shops-empty {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  background-color: var(--input-bg);
+  border: 1px dashed var(--border-color);
+  border-radius: 22px;
+  line-height: 1.55;
+}
+
+.shops-empty[hidden] {
+  display: none;
+}
+
+@media (max-width: 380px) {
+  .shop-card {
+    padding: 16px;
+    border-radius: 22px;
+  }
+
+  .shop-tile {
+    flex-basis: 116px;
+    height: 124px;
+  }
+
+  .shop-browse {
+    font-size: 1.16rem;
+  }
 }
 
 .profile-card {
@@ -1367,7 +1595,9 @@ body.has-glass-nav {
   .app-card,
   .history-delete-btn,
   .glass-tab,
-  .shop-card,
+  .shop-chip,
+  .shop-tile,
+  .shop-browse,
   .tip-toggle,
   .tip-chevron,
   input,
@@ -1377,7 +1607,7 @@ body.has-glass-nav {
 
   .option-card:hover,
   .btn-primary:hover,
-  .shop-card:hover {
+  .shop-tile:hover {
     transform: none;
   }
 }
