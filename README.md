@@ -54,7 +54,7 @@ Le projet est un site statique sans dépendance ni étape de build :
   - **Gestion** : suppression d'un bilan (avec confirmation), effacement complet du suivi, **export CSV** téléchargeable (séparateur point-virgule, compatible Excel français), avec une colonne `pdc`.
 - **Application installable (PWA)** : voir la section dédiée ci-dessous.
 - **Interface & UI/UX** :
-  - Design inspiré du style *Fitness Park* (Noir Anthracite & Jaune Fluo `#FFDE00`).
+  - Design inspiré du style *Fitness Park* (Noir Anthracite & Jaune Fluo `#FFDE00`), police système de l'appareil pour un rendu familier type application native, et carte centrée verticalement à l'écran quand elle y tient.
   - Animations de transition fluides (*slide*) de droite à gauche entre les étapes.
   - **100 % Responsive** (parfaitement optimisé pour smartphones, tablettes et ordinateurs).
   - **Accessible** : navigation au clavier, focus visible, cartes d'options en vrais boutons, respect de `prefers-reduced-motion`.

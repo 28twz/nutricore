@@ -16,7 +16,7 @@
 
 * {
   box-sizing: border-box;
-  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   margin: 0;
   padding: 0;
 }
@@ -34,15 +34,21 @@ body {
   color: var(--text-main);
   display: flex;
   justify-content: center;
-  align-items: center;
   min-height: 100vh;
   min-height: 100dvh;
   padding: 20px;
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   line-height: 1.45;
 }
 
 .app-card {
+  /* Centrage vertical sûr : marges auto = centrée si elle tient dans
+     l'écran, collée en haut sans rien couper si elle le dépasse */
+  margin-top: auto;
+  margin-bottom: auto;
   background-color: var(--card-bg);
   width: 100%;
   max-width: 540px;
@@ -132,7 +138,7 @@ input[type="number"]::-webkit-inner-spin-button:hover {
   margin-bottom: 8px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.3px;
 }
 
 .progress-bar-bg {
@@ -192,19 +198,19 @@ input[type="number"]::-webkit-inner-spin-button:hover {
 .landing-hero .welcome-tag {
   font-size: 0.85rem;
   text-transform: uppercase;
-  letter-spacing: 3.5px;
+  letter-spacing: 1.8px;
   color: var(--text-muted);
   margin-bottom: 6px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .landing-hero h1 {
-  font-size: clamp(2.2rem, 9vw, 2.9rem);
-  line-height: 1.05;
+  font-size: clamp(2rem, 8.5vw, 2.6rem);
+  line-height: 1.1;
   color: var(--primary-yellow);
   margin-bottom: 16px;
-  letter-spacing: 2px;
-  font-weight: 900;
+  letter-spacing: 0.5px;
+  font-weight: 800;
 }
 
 .landing-hero p {
@@ -245,7 +251,7 @@ input[type="number"]::-webkit-inner-spin-button:hover {
 .home-footer-label {
   font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  letter-spacing: 1px;
   color: var(--text-muted);
   opacity: 0.75;
   margin-bottom: 8px;
@@ -303,7 +309,7 @@ input[type="number"]::-webkit-inner-spin-button:hover {
 
 .install-hint-title {
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--primary-yellow);
   margin-bottom: 4px;
 }
@@ -344,7 +350,8 @@ h2 {
   font-size: clamp(1.2rem, 5vw, 1.4rem);
   text-transform: uppercase;
   margin-bottom: 22px;
-  letter-spacing: 1px;
+  letter-spacing: 0.4px;
+  font-weight: 700;
   color: var(--primary-yellow);
 }
 
@@ -357,7 +364,7 @@ label {
   margin-bottom: 6px;
   color: var(--text-muted);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 input, select {
@@ -440,7 +447,7 @@ input:focus, select:focus {
 
 .option-card.selected::after {
   content: "✓";
-  font-weight: 800;
+  font-weight: 700;
   margin-left: auto;
   padding-left: 10px;
 }
@@ -453,7 +460,7 @@ input:focus, select:focus {
 .tag-danger {
   color: var(--error-red);
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Boutons de navigation */
@@ -473,11 +480,11 @@ input:focus, select:focus {
   border: none;
   border-radius: 10px;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   font-size: 0.95rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.2px;
   white-space: normal;
   overflow-wrap: break-word;
   transition: transform 0.15s ease, opacity 0.2s, box-shadow 0.2s, border-color 0.2s, color 0.2s;
@@ -573,14 +580,14 @@ input:focus, select:focus {
   font-size: 0.82rem;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.8px;
-  font-weight: 700;
+  letter-spacing: 0.4px;
+  font-weight: 600;
 }
 
 .dashboard-hero .value {
   font-size: clamp(2rem, 8vw, 2.5rem);
   line-height: 1.1;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--primary-yellow);
   margin: 6px 0;
 }
@@ -628,19 +635,19 @@ input:focus, select:focus {
   font-size: 0.74rem;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.6px;
-  font-weight: 700;
+  letter-spacing: 0.3px;
+  font-weight: 600;
 }
 
 .info-card .num {
   font-size: 1.2rem;
-  font-weight: 800;
+  font-weight: 700;
   margin: 6px 0;
 }
 
 .imc-category {
   font-size: 0.92rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--primary-yellow);
 }
 
@@ -648,7 +655,7 @@ input:focus, select:focus {
 .pdc-value {
   display: inline-block;
   font-size: 0.92rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #000;
   background-color: var(--primary-yellow);
   border-radius: 999px;
@@ -675,7 +682,8 @@ input:focus, select:focus {
 .macro-header h3 {
   font-size: 0.98rem;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.3px;
+  font-weight: 600;
   color: var(--primary-yellow);
   margin-bottom: 5px;
 }
@@ -713,11 +721,11 @@ input:focus, select:focus {
 }
 
 .macro-name {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .macro-val {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--primary-yellow);
   text-align: right;
 }
@@ -806,7 +814,8 @@ input:focus, select:focus {
 @media (max-width: 480px) {
   body {
     padding: 12px;
-    align-items: flex-start;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
 
   .nav-btns {
@@ -872,7 +881,8 @@ input:focus, select:focus {
 .history-chart h3 {
   font-size: 0.98rem;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.3px;
+  font-weight: 600;
   color: var(--primary-yellow);
   margin-bottom: 8px;
 }
@@ -965,7 +975,7 @@ input:focus, select:focus {
   background-color: #262626;
   color: var(--primary-yellow);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.3px;
   font-size: 0.72rem;
   white-space: nowrap;
 }
@@ -1059,9 +1069,9 @@ input:focus, select:focus {
     content: attr(data-label);
     display: block;
     font-size: 0.68rem;
-    font-weight: 700;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.3px;
     color: var(--primary-yellow);
     margin-bottom: 2px;
   }
@@ -1069,7 +1079,7 @@ input:focus, select:focus {
   /* Date en pleine largeur, en tête de carte */
   .history-table tbody tr:not(.history-avis-row) td:first-child {
     grid-column: 1 / -1;
-    font-weight: 700;
+    font-weight: 600;
     padding-right: 40px;
   }
 
