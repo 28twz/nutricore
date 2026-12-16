@@ -18,7 +18,7 @@
   <!-- Favicon SVG inline : éclair jaune sur fond noir, aucun fichier externe -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a1c1e'/%3E%3Cpath d='M55 8 L22 56 L44 56 L38 92 L78 40 L54 40 Z' fill='%23F5C518'/%3E%3C/svg%3E">
 
-  <link rel="stylesheet" href="style.css?v=20261216-7">
+  <link rel="stylesheet" href="style.css?v=20261216-8">
 </head>
 <body>
 
@@ -1284,7 +1284,14 @@
             <button type="button" class="settings-swatch" data-setting="accent" data-value="green" role="radio" aria-checked="false" aria-label="Vert"><span class="swatch-dot swatch-green"></span>Vert</button>
             <button type="button" class="settings-swatch" data-setting="accent" data-value="blue" role="radio" aria-checked="false" aria-label="Bleu"><span class="swatch-dot swatch-blue"></span>Bleu</button>
             <button type="button" class="settings-swatch" data-setting="accent" data-value="pink" role="radio" aria-checked="false" aria-label="Rose"><span class="swatch-dot swatch-pink"></span>Rose</button>
+            <button type="button" class="settings-swatch" data-setting="accent" data-value="custom" role="radio" aria-checked="false" aria-label="Personnalisée"><span class="swatch-dot" id="swatch-custom-dot"></span>Personnalisée</button>
           </div>
+          <div class="settings-color-row">
+            <label class="settings-color-label" for="settings-accent-color">Palette libre</label>
+            <input type="color" id="settings-accent-color" class="settings-color-input" value="#f5c518" aria-label="Choisir une couleur d'accent personnalisée">
+            <span class="settings-color-value" id="settings-accent-value">#F5C518</span>
+          </div>
+          <p class="settings-note">La couleur choisie colore le fond derrière la carte. Si elle rend le texte illisible, NutriCore ajuste automatiquement la variante utilisée pour les textes et boutons.</p>
         </div>
 
         <div class="settings-group">
@@ -1381,6 +1388,6 @@
   </button>
 </nav>
 
-<script src="app.js?v=20261216-7" defer></script>
+<script src="app.js?v=20261216-8" defer></script>
 </body>
 </html>

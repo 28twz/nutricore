@@ -5,6 +5,8 @@
   --primary-yellow: #F5C518;
   --accent-rgb: 245 197 24;
   --accent-text: #F5C518;
+  --on-accent: #141414;
+  --halo-opacity: 0.85;
   --yellow-soft: color-mix(in srgb, var(--primary-yellow) 14%, var(--card-bg));
   --glass-bg: rgba(36, 39, 42, 0.62);
   --glass-border: rgba(242, 239, 230, 0.14);
@@ -33,9 +35,8 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(600px 320px at 50% -80px, rgb(var(--accent-rgb) / 0.10), transparent 70%),
-    var(--bg-color);
+  background: var(--bg-color);
+  position: relative;
   color: var(--text-main);
   display: flex;
   justify-content: center;
@@ -49,6 +50,25 @@ body {
   line-height: 1.45;
 }
 
+/* Grande bande colorée derrière la carte, dans la couleur d'accent
+   choisie : elle fait ressortir la carte, esprit de l'aperçu navigateur.
+   Intensité ajustée par thème via --halo-opacity. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg,
+      rgb(var(--accent-rgb) / var(--halo-opacity)) 0,
+      rgb(var(--accent-rgb) / calc(var(--halo-opacity) * 0.55)) 26vh,
+      rgb(var(--accent-rgb) / 0.12) 52vh,
+      transparent 72vh),
+    radial-gradient(720px 420px at 50% -120px, rgb(var(--accent-rgb) / 0.35), transparent 70%);
+  transition: background 0.3s ease;
+}
+
 .app-card {
   /* Centrage vertical sûr : marges auto = centrée si elle tient dans
      l'écran, collée en haut sans rien couper si elle le dépasse */
@@ -59,9 +79,10 @@ body {
   max-width: 540px;
   border-radius: 18px;
   padding: clamp(22px, 5vw, 36px);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
-  border: 1px solid var(--border-color);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 60px rgb(var(--accent-rgb) / 0.28);
+  border: 1px solid rgb(var(--accent-rgb) / 0.35);
   position: relative;
+  z-index: 1;
   overflow: hidden;
 }
 
@@ -456,7 +477,7 @@ input:focus, select:focus {
 
 .btn-primary {
   background-color: var(--accent-text);
-  color: #191919;
+  color: var(--on-accent);
   flex: 1;
 }
 
@@ -616,7 +637,7 @@ input:focus, select:focus {
   display: inline-block;
   font-size: 0.92rem;
   font-weight: 700;
-  color: #191919;
+  color: var(--on-accent);
   background-color: var(--accent-text);
   border-radius: 999px;
   padding: 2px 10px;
@@ -1173,7 +1194,7 @@ input:focus, select:focus {
 .shop-chip.is-active {
   background-color: var(--accent-text);
   border-color: var(--accent-text);
-  color: #191919;
+  color: var(--on-accent);
 }
 
 .shop-list {
@@ -1590,7 +1611,7 @@ input:focus, select:focus {
   padding: 12px 22px;
   border-radius: 999px;
   background-color: var(--accent-text);
-  color: #1a1c1e;
+  color: var(--on-accent);
   font-weight: 700;
   text-decoration: none;
 }
@@ -1888,6 +1909,7 @@ body.has-glass-nav {
 
 /* --- Paramètres de confort visuel (thèmes, accent, logo, langue) --- */
 html[data-theme="contrast"] {
+  --halo-opacity: 0.7;
   --bg-color: #000000;
   --card-bg: #101010;
   --input-bg: #1d1d1d;
@@ -1899,6 +1921,7 @@ html[data-theme="contrast"] {
   --glass-border: rgba(255, 255, 255, 0.22);
 }
 html[data-theme="light"] {
+  --halo-opacity: 0.45;
   --bg-color: #f4f1e8;
   --card-bg: #fffdf7;
   --input-bg: #f0ece0;
@@ -1981,3 +2004,26 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .swatch-blue { background: #5DA9E9; }
 .swatch-pink { background: #E87EA1; }
 .settings-card .btn { margin-top: 18px; }
+.settings-color-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.settings-color-label { font-weight: 600; font-size: 0.92rem; }
+.settings-color-input {
+  width: 56px;
+  height: 44px;
+  padding: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--input-bg);
+  cursor: pointer;
+}
+.settings-color-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  letter-spacing: 0.4px;
+}

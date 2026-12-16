@@ -64,12 +64,12 @@ const historyFeedback = el('history-feedback');
 // Clé dédiée : ne touche ni au profil, ni aux bilans, ni au suivi.
 const SETTINGS_KEY = 'nutricore:settings:v1';
 const SETTINGS_DEFAULTS = {
-  theme: 'soft', accent: 'yellow', logo: 'bolt',
+  theme: 'soft', accent: 'yellow', accentCustom: '#f5c518', logo: 'bolt',
   lang: 'fr', textSize: 'normal', motion: 'full'
 };
 const SETTINGS_CHOICES = {
   theme: ['soft', 'contrast', 'light'],
-  accent: ['yellow', 'orange', 'green', 'blue', 'pink'],
+  accent: ['yellow', 'orange', 'green', 'blue', 'pink', 'custom'],
   logo: ['bolt', 'nc', 'dumbbell'],
   lang: ['fr', 'en'],
   textSize: ['normal', 'large'],
@@ -149,7 +149,9 @@ const I18N_EN = {
   'Confort visuel et langue, gardés uniquement sur cet appareil.': 'Visual comfort and language, kept only on this device.',
   'Thème': 'Theme', 'Sombre adouci': 'Soft dark', 'Sombre contrasté': 'High-contrast dark', 'Clair': 'Light',
   "Couleur d'accent": 'Accent colour', 'Jaune': 'Yellow', 'Orange': 'Orange', 'Vert': 'Green',
-  'Bleu': 'Blue', 'Rose': 'Pink', "Logo dans l'application": 'Logo in the app',
+  'Bleu': 'Blue', 'Rose': 'Pink', 'Personnalisée': 'Custom', 'Palette libre': 'Free palette',
+  "La couleur choisie colore le fond derrière la carte. Si elle rend le texte illisible, NutriCore ajuste automatiquement la variante utilisée pour les textes et boutons.":
+    'Your chosen colour tints the background behind the card. If it would make text unreadable, NutriCore automatically adjusts the variant used for text and buttons.', "Logo dans l'application": 'Logo in the app',
   'Éclair': 'Lightning bolt', 'Monogramme NC': 'NC monogram', 'Haltère': 'Dumbbell',
   'Langue': 'Language', 'Français': 'Français',
   "L'anglais couvre l'interface principale ; les fiches Conseils et les descriptions des boutiques restent en français pour le moment.":
@@ -166,7 +168,8 @@ const I18N_EN_ATTRS = {
   'Ouvrir mon profil': 'Open my profile',
   'Rechercher une boutique': 'Search for a shop',
   'Votre prénom': 'Your first name',
-  'Navigation principale': 'Main navigation'
+  'Navigation principale': 'Main navigation',
+  "Choisir une couleur d'accent personnalisée": 'Choose a custom accent colour'
 };
 
 let currentSettings = { ...SETTINGS_DEFAULTS };
@@ -181,6 +184,9 @@ function loadSettings() {
     Object.keys(SETTINGS_CHOICES).forEach((key) => {
       if (SETTINGS_CHOICES[key].includes(parsed[key])) clean[key] = parsed[key];
     });
+    if (typeof parsed.accentCustom === 'string' && /^#[0-9a-f]{6}$/i.test(parsed.accentCustom)) {
+      clean.accentCustom = parsed.accentCustom.toLowerCase();
+    }
     return clean;
   } catch (e) {
     return { ...SETTINGS_DEFAULTS };
@@ -224,6 +230,79 @@ function applyLanguage(lang) {
   if (typeof refreshHomePersonalization === 'function') refreshHomePersonalization();
 }
 
+
+// --- Couleur d'accent : presets, palette libre et contraste automatique ---
+const ACCENT_PRESETS = {
+  yellow: '#f5c518', orange: '#e07a3f', green: '#7fb069', blue: '#5da9e9', pink: '#e87ea1'
+};
+const THEME_CARD_BG = { soft: '#24272a', contrast: '#101010', light: '#fffdf7' };
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+function rgbToHex(r, g, b) {
+  const part = (v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
+  return `#${part(r)}${part(g)}${part(b)}`;
+}
+function relativeLuminance({ r, g, b }) {
+  const channel = (v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+function contrastRatio(hexA, hexB) {
+  const la = relativeLuminance(hexToRgb(hexA));
+  const lb = relativeLuminance(hexToRgb(hexB));
+  const [hi, lo] = la >= lb ? [la, lb] : [lb, la];
+  return (hi + 0.05) / (lo + 0.05);
+}
+// Mélange vers le blanc (amount > 0) ou le noir (amount < 0), teinte conservée.
+function shiftLightness(hex, amount) {
+  const { r, g, b } = hexToRgb(hex);
+  const target = amount >= 0 ? 255 : 0;
+  const t = Math.abs(amount);
+  return rgbToHex(r + (target - r) * t, g + (target - g) * t, b + (target - b) * t);
+}
+// Variante lisible pour textes/boutons : éclaircie sur thèmes sombres,
+// assombrie sur thème clair, jusqu'à un contraste d'au moins 4,5:1
+// avec le fond de carte. La couleur choisie reste telle quelle pour
+// le fond décoratif derrière la carte.
+function readableAccent(hex, theme) {
+  const cardBg = THEME_CARD_BG[theme] || THEME_CARD_BG.soft;
+  const direction = theme === 'light' ? -1 : 1;
+  let candidate = hex;
+  for (let step = 0; step <= 20 && contrastRatio(candidate, cardBg) < 4.5; step += 1) {
+    candidate = shiftLightness(hex, direction * step * 0.05);
+  }
+  return candidate;
+}
+
+function applyAccent() {
+  const root = document.documentElement;
+  const chosen = currentSettings.accent === 'custom'
+    ? currentSettings.accentCustom
+    : (ACCENT_PRESETS[currentSettings.accent] || ACCENT_PRESETS.yellow);
+  const { r, g, b } = hexToRgb(chosen);
+  const textVariant = readableAccent(chosen, currentSettings.theme);
+  root.style.setProperty('--primary-yellow', chosen);
+  root.style.setProperty('--accent-rgb', `${r} ${g} ${b}`);
+  root.style.setProperty('--accent-text', textVariant);
+  // Texte posé sur un fond accent (boutons, pastilles) : noir ou blanc,
+  // celui qui contraste le mieux avec la variante lisible.
+  root.style.setProperty('--on-accent',
+    contrastRatio(textVariant, '#000000') >= contrastRatio(textVariant, '#ffffff') ? '#141414' : '#ffffff');
+  const input = el('settings-accent-color');
+  if (input && input.value.toLowerCase() !== currentSettings.accentCustom) {
+    input.value = currentSettings.accentCustom;
+  }
+  const valueLabel = el('settings-accent-value');
+  if (valueLabel) valueLabel.textContent = currentSettings.accentCustom.toUpperCase();
+  const customDot = el('swatch-custom-dot');
+  if (customDot) customDot.style.background = currentSettings.accentCustom;
+}
+
 function applySettings() {
   const root = document.documentElement;
   root.dataset.theme = currentSettings.theme;
@@ -233,6 +312,7 @@ function applySettings() {
   root.dataset.motion = currentSettings.motion;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', THEME_COLORS[currentSettings.theme]);
+  applyAccent();
   const brand = el('brand-logo');
   if (brand) brand.innerHTML = LOGO_SVG[currentSettings.logo];
   document.querySelectorAll('[data-setting]').forEach((btn) => {
@@ -1773,6 +1853,13 @@ document.querySelectorAll('[data-setting]').forEach((btn) => {
   btn.addEventListener('click', () => updateSetting(btn.dataset.setting, btn.dataset.value));
 });
 el('btn-settings-reset').addEventListener('click', resetSettings);
+el('settings-accent-color').addEventListener('input', (event) => {
+  const value = String(event.target.value || '').toLowerCase();
+  if (!/^#[0-9a-f]{6}$/.test(value)) return;
+  currentSettings = { ...currentSettings, accent: 'custom', accentCustom: value };
+  saveSettings();
+  applySettings();
+});
 el('profile-form').addEventListener('submit', submitProfileForm);
 el('profile-photo-input').addEventListener('change', handleProfilePhotoChange);
 el('btn-profile-photo-remove').addEventListener('click', removeProfilePhoto);
