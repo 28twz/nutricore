@@ -18,7 +18,7 @@
   <!-- Favicon SVG inline : éclair jaune sur fond noir, aucun fichier externe -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a1c1e'/%3E%3Cpath d='M55 8 L22 56 L44 56 L38 92 L78 40 L54 40 Z' fill='%23F5C518'/%3E%3C/svg%3E">
 
-  <link rel="stylesheet" href="style.css?v=20261216-6">
+  <link rel="stylesheet" href="style.css?v=20261216-7">
 </head>
 <body>
 
@@ -75,6 +75,7 @@
       </div>
 
       <div class="landing-hero">
+        <div class="brand-logo" id="brand-logo" aria-hidden="true"></div>
         <div class="welcome-tag">Bienvenue chez</div>
         <h1>NUTRICORE</h1>
         <p>Calculez précisément vos besoins caloriques, votre métabolisme de base (BMR) et votre répartition en macronutriments en moins de 2 minutes.</p>
@@ -1260,6 +1261,71 @@
         <button type="submit" class="btn btn-primary btn-full">Enregistrer mon profil</button>
       </form>
 
+
+      <!-- Paramètres de confort visuel : tout est gardé sur cet appareil -->
+      <section class="profile-card settings-card" aria-labelledby="settings-title">
+        <h3 id="settings-title">Paramètres</h3>
+        <p class="settings-intro">Confort visuel et langue, gardés uniquement sur cet appareil.</p>
+
+        <div class="settings-group">
+          <p class="settings-label" id="settings-theme-label">Thème</p>
+          <div class="settings-options" role="radiogroup" aria-labelledby="settings-theme-label">
+            <button type="button" class="settings-option" data-setting="theme" data-value="soft" role="radio" aria-checked="true">Sombre adouci</button>
+            <button type="button" class="settings-option" data-setting="theme" data-value="contrast" role="radio" aria-checked="false">Sombre contrasté</button>
+            <button type="button" class="settings-option" data-setting="theme" data-value="light" role="radio" aria-checked="false">Clair</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <p class="settings-label" id="settings-accent-label">Couleur d'accent</p>
+          <div class="settings-options" role="radiogroup" aria-labelledby="settings-accent-label">
+            <button type="button" class="settings-swatch" data-setting="accent" data-value="yellow" role="radio" aria-checked="true" aria-label="Jaune"><span class="swatch-dot swatch-yellow"></span>Jaune</button>
+            <button type="button" class="settings-swatch" data-setting="accent" data-value="orange" role="radio" aria-checked="false" aria-label="Orange"><span class="swatch-dot swatch-orange"></span>Orange</button>
+            <button type="button" class="settings-swatch" data-setting="accent" data-value="green" role="radio" aria-checked="false" aria-label="Vert"><span class="swatch-dot swatch-green"></span>Vert</button>
+            <button type="button" class="settings-swatch" data-setting="accent" data-value="blue" role="radio" aria-checked="false" aria-label="Bleu"><span class="swatch-dot swatch-blue"></span>Bleu</button>
+            <button type="button" class="settings-swatch" data-setting="accent" data-value="pink" role="radio" aria-checked="false" aria-label="Rose"><span class="swatch-dot swatch-pink"></span>Rose</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <p class="settings-label" id="settings-logo-label">Logo dans l'application</p>
+          <div class="settings-options" role="radiogroup" aria-labelledby="settings-logo-label">
+            <button type="button" class="settings-option" data-setting="logo" data-value="bolt" role="radio" aria-checked="true">Éclair</button>
+            <button type="button" class="settings-option" data-setting="logo" data-value="nc" role="radio" aria-checked="false">Monogramme NC</button>
+            <button type="button" class="settings-option" data-setting="logo" data-value="dumbbell" role="radio" aria-checked="false">Haltère</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <p class="settings-label" id="settings-lang-label">Langue</p>
+          <div class="settings-options" role="radiogroup" aria-labelledby="settings-lang-label">
+            <button type="button" class="settings-option" data-setting="lang" data-value="fr" role="radio" aria-checked="true">Français</button>
+            <button type="button" class="settings-option" data-setting="lang" data-value="en" role="radio" aria-checked="false">English</button>
+          </div>
+          <p class="settings-note" id="settings-lang-note">L'anglais couvre l'interface principale ; les fiches Conseils et les descriptions des boutiques restent en français pour le moment.</p>
+        </div>
+
+        <div class="settings-group">
+          <p class="settings-label" id="settings-text-label">Taille du texte</p>
+          <div class="settings-options" role="radiogroup" aria-labelledby="settings-text-label">
+            <button type="button" class="settings-option" data-setting="textSize" data-value="normal" role="radio" aria-checked="true">Normale</button>
+            <button type="button" class="settings-option" data-setting="textSize" data-value="large" role="radio" aria-checked="false">Grande</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <p class="settings-label" id="settings-motion-label">Animations</p>
+          <div class="settings-options" role="radiogroup" aria-labelledby="settings-motion-label">
+            <button type="button" class="settings-option" data-setting="motion" data-value="full" role="radio" aria-checked="true">Activées</button>
+            <button type="button" class="settings-option" data-setting="motion" data-value="reduced" role="radio" aria-checked="false">Réduites</button>
+          </div>
+        </div>
+
+        <p class="settings-note">Liaison avec l'appli Santé d'Apple : non disponible dans cette version web de NutriCore. Espace amis et partage de données : pas encore disponibles, ils demanderaient des comptes et un serveur.</p>
+        <button type="button" class="btn btn-secondary btn-full" id="btn-settings-reset">Réinitialiser les paramètres</button>
+        <p class="copy-feedback" id="settings-feedback" aria-live="polite"></p>
+      </section>
+
       <p class="history-empty" id="profile-empty" hidden>Aucun bilan enregistré pour le moment. Générez votre premier bilan depuis l'accueil, il apparaîtra ici.</p>
 
       <div id="profile-content" hidden>
@@ -1315,6 +1381,6 @@
   </button>
 </nav>
 
-<script src="app.js?v=20261216-6" defer></script>
+<script src="app.js?v=20261216-7" defer></script>
 </body>
 </html>

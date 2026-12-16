@@ -20,10 +20,10 @@
  */
 
 // À incrémenter quand l'app shell change, pour purger les anciens caches.
-const CACHE_NAME = 'nutricore-cache-v14';
+const CACHE_NAME = 'nutricore-cache-v15';
 
 // Version des assets, à garder alignée avec les ?v= de index.html.
-const ASSET_VERSION = '20261216-6';
+const ASSET_VERSION = '20261216-7';
 
 const APP_SHELL = [
   './',

@@ -60,6 +60,210 @@ const confirmOkBtn = el('confirm-ok');
 const confirmCancelBtn = el('confirm-cancel');
 const historyFeedback = el('history-feedback');
 
+// --- Paramètres de confort visuel (thème, accent, logo, langue, texte, animations) ---
+// Clé dédiée : ne touche ni au profil, ni aux bilans, ni au suivi.
+const SETTINGS_KEY = 'nutricore:settings:v1';
+const SETTINGS_DEFAULTS = {
+  theme: 'soft', accent: 'yellow', logo: 'bolt',
+  lang: 'fr', textSize: 'normal', motion: 'full'
+};
+const SETTINGS_CHOICES = {
+  theme: ['soft', 'contrast', 'light'],
+  accent: ['yellow', 'orange', 'green', 'blue', 'pink'],
+  logo: ['bolt', 'nc', 'dumbbell'],
+  lang: ['fr', 'en'],
+  textSize: ['normal', 'large'],
+  motion: ['full', 'reduced']
+};
+const THEME_COLORS = { soft: '#1a1c1e', contrast: '#000000', light: '#f4f1e8' };
+const LOGO_SVG = {
+  bolt: '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M55 4 L20 58 L43 58 L36 96 L80 38 L55 38 Z"/></svg>',
+  nc: '<span class="brand-nc" aria-hidden="true">NC</span>',
+  dumbbell: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 9v6h2.6V9Zm3.4-2.5v11h2.6v-11Zm9.6 0v11h2.6v-11Zm3.4 2.5v6h2.6V9ZM8.5 10.6h7v2.8h-7Z"/></svg>'
+};
+
+// Traduction anglaise de l'interface principale (textes statiques exacts).
+// Les fiches Conseils et les descriptions des boutiques restent en français.
+const I18N_EN = {
+  'Accueil': 'Home', 'Suivi': 'Tracking', 'Conseils': 'Tips', 'Boutiques': 'Shops', 'Profil': 'Profile',
+  'Bienvenue chez': 'Welcome to',
+  'Calculez précisément vos besoins caloriques, votre métabolisme de base (BMR) et votre répartition en macronutriments en moins de 2 minutes.':
+    'Calculate your daily calorie needs, basal metabolic rate (BMR) and macronutrient split in under 2 minutes.',
+  'Commencer mon bilan': 'Start my assessment', 'Revoir mon dernier bilan': 'View my latest assessment',
+  'Mon suivi': 'My tracking', 'Effacer mes données sauvegardées': 'Delete my saved data',
+  "Installer l'application": 'Install the app',
+  '1. Vos Mensurations': '1. Your measurements', 'Sexe': 'Sex',
+  'Sélectionnez votre sexe': 'Select your sex', 'Homme': 'Male', 'Femme': 'Female',
+  'Âge (ans)': 'Age (years)', 'Taille (cm)': 'Height (cm)', 'Poids (kg)': 'Weight (kg)',
+  'Continuer': 'Continue', 'Retour': 'Back',
+  '2. Activité Physique': '2. Physical activity', 'Sédentaire': 'Sedentary',
+  'Bureau / Peu ou pas de sport': 'Desk job / little or no sport',
+  'Légèrement actif': 'Lightly active', '1 à 3 séances / sem': '1 to 3 sessions / week',
+  'Modérément actif': 'Moderately active', '3 à 5 séances / sem': '3 to 5 sessions / week',
+  'Très actif': 'Very active', '5 à 6 séances / sem': '5 to 6 sessions / week',
+  '3. Votre Objectif': '3. Your goal',
+  'Sèche / Perte de gras excessive': 'Extreme cut / fat loss', '(Déconseillé)': '(Not recommended)',
+  'Sèche / Perte de gras': 'Cut / fat loss', 'Sèche excessive': 'Extreme cut',
+  'Maintien du poids': 'Maintain weight', 'Prise de masse': 'Muscle gain',
+  'Prise de masse excessive': 'Extreme muscle gain', 'Générer mon bilan': 'Generate my assessment',
+  'Calcul de votre profil énergétique en cours...': 'Calculating your energy profile...',
+  'Votre Bilan Nutritionnel': 'Your nutrition assessment',
+  'Objectif Calorique Journalier': 'Daily calorie target',
+  "C'est le nombre total de calories que vous devez consommer par jour pour atteindre votre objectif.":
+    'This is the total number of calories to eat each day to reach your goal.',
+  'Métabolisme de base (BMR)': 'Basal metabolic rate (BMR)',
+  'Ce que votre corps brûle au repos total, sans rien faire de la journée.':
+    'What your body burns at complete rest, doing nothing all day.',
+  'Dépense Totale (TDEE)': 'Total expenditure (TDEE)',
+  'Ce que vous brûlez au total par jour en comptant vos activités et votre sport.':
+    'What you burn in total each day, including activity and sport.',
+  'Indice de masse corporelle (IMC) · PDC': 'Body mass index (BMI) · BW',
+  "L'IMC est un simple indicateur de référence calculé depuis votre taille et votre poids : il ne tient pas compte de la masse musculaire.":
+    'BMI is a simple reference indicator from your height and weight: it does not account for muscle mass.',
+  'Répartition des Nutriments': 'Nutrient breakdown',
+  'Voici les quantités exactes à consommer par jour, avec la part de chaque nutriment dans vos calories. Vous pouvez librement les répartir sur 2, 3 ou 4 repas selon votre choix.':
+    'Here are the exact amounts to eat each day, with each nutrient share of your calories. Split them over 2, 3 or 4 meals as you like.',
+  'Protéines': 'Protein', 'Lipides': 'Fat', 'Glucides': 'Carbs',
+  'Copier mon bilan': 'Copy my assessment', 'Partager mon bilan': 'Share my assessment',
+  'Recalculer': 'Recalculate', 'Avis global': 'Overall feedback',
+  'Évolution du poids': 'Weight trend', 'Date': 'Date', 'Poids': 'Weight', 'Objectif': 'Goal',
+  'Calories cibles': 'Target calories', 'Macros (P / L / G)': 'Macros (P / F / C)',
+  'IMC · PDC': 'BMI · BW', 'Actions': 'Actions', 'Exporter en CSV': 'Export as CSV',
+  "Retour à l'accueil": 'Back to home', 'Tout effacer': 'Delete all',
+  'Conseils nutrition': 'Nutrition tips',
+  'Questions fréquentes': 'Frequently asked questions', 'Contact': 'Contact',
+  'Écrire au support': 'Write to support',
+  'Toutes': 'All', 'Vêtements': 'Clothing', 'Chaussures': 'Shoes', 'Nutrition': 'Nutrition',
+  'Compléments': 'Supplements', 'Accessoires': 'Accessories', 'Équipement': 'Equipment',
+  'Parcourir tout': 'Browse all',
+  'Mon profil': 'My profile',
+  'Renseignez vos infos si vous le souhaitez : elles restent sur cet appareil, sans compte ni envoi, et pré-rempliront votre bilan.':
+    'Fill in your details if you wish: they stay on this device, with no account and nothing sent, and will pre-fill your assessment.',
+  'Choisir une photo': 'Choose a photo', 'Retirer la photo': 'Remove photo',
+  'Photo redimensionnée et gardée uniquement sur cet appareil.': 'Photo resized and kept only on this device.',
+  'Prénom (optionnel)': 'First name (optional)', 'Non renseigné': 'Not set', 'Non renseignée': 'Not set',
+  'Activité physique': 'Physical activity', 'Enregistrer mon profil': 'Save my profile',
+  'Dernier bilan': 'Latest assessment', 'Exporter mon suivi en CSV': 'Export my tracking as CSV',
+  'Effacer mes données': 'Delete my data',
+  'Paramètres': 'Settings',
+  'Confort visuel et langue, gardés uniquement sur cet appareil.': 'Visual comfort and language, kept only on this device.',
+  'Thème': 'Theme', 'Sombre adouci': 'Soft dark', 'Sombre contrasté': 'High-contrast dark', 'Clair': 'Light',
+  "Couleur d'accent": 'Accent colour', 'Jaune': 'Yellow', 'Orange': 'Orange', 'Vert': 'Green',
+  'Bleu': 'Blue', 'Rose': 'Pink', "Logo dans l'application": 'Logo in the app',
+  'Éclair': 'Lightning bolt', 'Monogramme NC': 'NC monogram', 'Haltère': 'Dumbbell',
+  'Langue': 'Language', 'Français': 'Français',
+  "L'anglais couvre l'interface principale ; les fiches Conseils et les descriptions des boutiques restent en français pour le moment.":
+    'English covers the main interface; Tips articles and shop descriptions remain in French for now.',
+  'Taille du texte': 'Text size', 'Normale': 'Normal', 'Grande': 'Large',
+  'Animations': 'Animations', 'Activées': 'On', 'Réduites': 'Reduced',
+  "Liaison avec l'appli Santé d'Apple : non disponible dans cette version web de NutriCore. Espace amis et partage de données : pas encore disponibles, ils demanderaient des comptes et un serveur.":
+    'Apple Health link: not available in this web version of NutriCore. Friends area and data sharing: not yet available, they would need accounts and a server.',
+  'Réinitialiser les paramètres': 'Reset settings',
+  'Champ requis ou invalide': 'Required or invalid field', 'Compris': 'Got it',
+  'Confirmer': 'Confirm', 'Annuler': 'Cancel', 'Supprimer': 'Delete'
+};
+const I18N_EN_ATTRS = {
+  'Ouvrir mon profil': 'Open my profile',
+  'Rechercher une boutique': 'Search for a shop',
+  'Votre prénom': 'Your first name',
+  'Navigation principale': 'Main navigation'
+};
+
+let currentSettings = { ...SETTINGS_DEFAULTS };
+let i18nOriginals = null; // [{node, fr}] pour restaurer le français
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return { ...SETTINGS_DEFAULTS };
+    const parsed = JSON.parse(raw);
+    const clean = { ...SETTINGS_DEFAULTS };
+    Object.keys(SETTINGS_CHOICES).forEach((key) => {
+      if (SETTINGS_CHOICES[key].includes(parsed[key])) clean[key] = parsed[key];
+    });
+    return clean;
+  } catch (e) {
+    return { ...SETTINGS_DEFAULTS };
+  }
+}
+
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(currentSettings));
+  } catch (e) { /* stockage plein ou bloqué : les réglages restent appliqués pour la session */ }
+}
+
+function collectI18nOriginals() {
+  if (i18nOriginals) return;
+  i18nOriginals = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node = walker.nextNode();
+  while (node) {
+    const fr = node.nodeValue.trim();
+    if (fr && I18N_EN[fr]) i18nOriginals.push({ node, fr, raw: node.nodeValue });
+    node = walker.nextNode();
+  }
+  document.querySelectorAll('[placeholder], [aria-label]').forEach((elm) => {
+    ['placeholder', 'aria-label'].forEach((attr) => {
+      const fr = elm.getAttribute(attr);
+      if (fr && I18N_EN_ATTRS[fr]) i18nOriginals.push({ elm, attr, fr });
+    });
+  });
+}
+
+function applyLanguage(lang) {
+  collectI18nOriginals();
+  i18nOriginals.forEach((item) => {
+    if (item.node) {
+      item.node.nodeValue = lang === 'en' ? item.raw.replace(item.fr, I18N_EN[item.fr]) : item.raw;
+    } else {
+      item.elm.setAttribute(item.attr, lang === 'en' ? I18N_EN_ATTRS[item.fr] : item.fr);
+    }
+  });
+  document.documentElement.lang = lang;
+  if (typeof refreshHomePersonalization === 'function') refreshHomePersonalization();
+}
+
+function applySettings() {
+  const root = document.documentElement;
+  root.dataset.theme = currentSettings.theme;
+  root.dataset.accent = currentSettings.accent;
+  root.dataset.logo = currentSettings.logo;
+  root.dataset.textSize = currentSettings.textSize;
+  root.dataset.motion = currentSettings.motion;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', THEME_COLORS[currentSettings.theme]);
+  const brand = el('brand-logo');
+  if (brand) brand.innerHTML = LOGO_SVG[currentSettings.logo];
+  document.querySelectorAll('[data-setting]').forEach((btn) => {
+    const active = currentSettings[btn.dataset.setting] === btn.dataset.value;
+    btn.setAttribute('aria-checked', String(active));
+  });
+  applyLanguage(currentSettings.lang);
+}
+
+function updateSetting(key, value) {
+  if (!SETTINGS_CHOICES[key] || !SETTINGS_CHOICES[key].includes(value)) return;
+  currentSettings = { ...currentSettings, [key]: value };
+  saveSettings();
+  applySettings();
+}
+
+function resetSettings() {
+  currentSettings = { ...SETTINGS_DEFAULTS };
+  saveSettings();
+  applySettings();
+  const feedback = el('settings-feedback');
+  if (feedback) {
+    feedback.textContent = currentSettings.lang === 'en' ? 'Settings reset.' : 'Paramètres réinitialisés.';
+    setTimeout(() => { feedback.textContent = ''; }, 2600);
+  }
+}
+
+currentSettings = loadSettings();
+applySettings();
+
+
 let lastFocusedElement = null;
 let currentResult = null; // dernier bilan affiché, pour la copie / le partage
 let copyResetTimer = null;
@@ -72,7 +276,7 @@ const canShare = typeof navigator !== 'undefined'
   && window.matchMedia('(pointer: coarse)').matches;
 
 if (canShare) {
-  copyBtn.textContent = 'Partager mon bilan';
+  copyBtn.textContent = currentSettings.lang === 'en' ? 'Share my assessment' : 'Partager mon bilan';
 }
 
 // --- PWA : installation gratuite et fonctionnement hors ligne ---
@@ -900,7 +1104,9 @@ function refreshShopsHeader() {
   const profile = loadProfile();
   renderAvatar('shops-avatar-img', 'shops-avatar-initials', profile);
   el('btn-shops-avatar').setAttribute('aria-label',
-    profile.firstName ? `Ouvrir le profil de ${profile.firstName}` : 'Ouvrir mon profil');
+    profile.firstName
+      ? (currentSettings.lang === 'en' ? `Open ${profile.firstName}'s profile` : `Ouvrir le profil de ${profile.firstName}`)
+      : (currentSettings.lang === 'en' ? 'Open my profile' : 'Ouvrir mon profil'));
 }
 
 // Ordre d'origine des tuiles, mémorisé pour le filtre « Toutes ».
@@ -1048,7 +1254,8 @@ function renderAvatar(imgId, initialsId, profile) {
 
 function greetingText(firstName) {
   const hour = new Date().getHours();
-  const hello = hour >= 18 || hour < 5 ? 'Bonsoir' : 'Bonjour';
+  const en = currentSettings.lang === 'en';
+  const hello = hour >= 18 || hour < 5 ? (en ? 'Good evening' : 'Bonsoir') : (en ? 'Hello' : 'Bonjour');
   return firstName ? `${hello} ${firstName}` : hello;
 }
 
@@ -1056,10 +1263,11 @@ function greetingText(firstName) {
 // et avatar rond en haut à droite, qui mène au Profil.
 function refreshHomePersonalization() {
   const profile = loadProfile();
-  const dateText = new Date().toLocaleDateString('fr-FR', {
+  const locale = currentSettings.lang === 'en' ? 'en-GB' : 'fr-FR';
+  const dateText = new Date().toLocaleDateString(locale, {
     weekday: 'long', day: 'numeric', month: 'long'
   });
-  el('home-date').textContent = dateText.charAt(0).toLocaleUpperCase('fr-FR') + dateText.slice(1);
+  el('home-date').textContent = dateText.charAt(0).toLocaleUpperCase(locale) + dateText.slice(1);
   el('home-greeting').textContent = greetingText(profile.firstName);
   renderAvatar('home-avatar-img', 'home-avatar-initials', profile);
   el('btn-home-avatar').setAttribute('aria-label',
@@ -1417,7 +1625,9 @@ function bilanText(result) {
 
 function showCopyFeedback(message) {
   copyFeedback.textContent = message;
-  const originalLabel = canShare ? 'Partager mon bilan' : 'Copier mon bilan';
+  const originalLabel = currentSettings.lang === 'en'
+    ? (canShare ? 'Share my assessment' : 'Copy my assessment')
+    : (canShare ? 'Partager mon bilan' : 'Copier mon bilan');
   copyBtn.textContent = message;
   clearTimeout(copyResetTimer);
   copyResetTimer = setTimeout(() => {
@@ -1559,6 +1769,10 @@ el('btn-profile-export').addEventListener('click', () => {
   showProfileFeedback('Historique exporté en CSV.');
 });
 el('btn-profile-clear').addEventListener('click', confirmClearProfileData);
+document.querySelectorAll('[data-setting]').forEach((btn) => {
+  btn.addEventListener('click', () => updateSetting(btn.dataset.setting, btn.dataset.value));
+});
+el('btn-settings-reset').addEventListener('click', resetSettings);
 el('profile-form').addEventListener('submit', submitProfileForm);
 el('profile-photo-input').addEventListener('change', handleProfilePhotoChange);
 el('btn-profile-photo-remove').addEventListener('click', removeProfilePhoto);
