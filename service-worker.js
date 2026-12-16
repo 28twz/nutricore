@@ -9,8 +9,9 @@
  *   (stale-while-revalidate). Les assets versionnés (?v=...) changent d'URL
  *   à chaque version, donc une nouvelle version est récupérée dès que la
  *   page mise à jour la demande.
- * - Navigations : réseau d'abord (pour recevoir les mises à jour), repli sur
- *   index.html en cache hors ligne.
+ * - Navigations : réseau d'abord en contournant le cache HTTP (no-store),
+ *   pour ne jamais resservir un vieux index.html gardé par le navigateur,
+ *   repli sur index.html en cache hors ligne.
  * - Liens et images externes (boutiques Gymshark, Prozis, etc.) : jamais interceptés,
  *   jamais mis en cache.
  *
@@ -20,10 +21,10 @@
  */
 
 // À incrémenter quand l'app shell change, pour purger les anciens caches.
-const CACHE_NAME = 'nutricore-cache-v16';
+const CACHE_NAME = 'nutricore-cache-v17';
 
 // Version des assets, à garder alignée avec les ?v= de index.html.
-const ASSET_VERSION = '20261216-8';
+const ASSET_VERSION = '20261216-9';
 
 const APP_SHELL = [
   './',
@@ -40,7 +41,12 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      // cache: 'reload' : l'app shell est récupéré frais du réseau, jamais
+      // depuis le cache HTTP, sinon la nouvelle version peut contenir
+      // l'ancien HTML/CSS/JS sous les nouvelles URL versionnées.
+      .then((cache) => cache.addAll(
+        APP_SHELL.map((url) => new Request(url, { cache: 'reload' }))
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -69,7 +75,10 @@ self.addEventListener('fetch', (event) => {
   // Navigations : réseau d'abord, repli hors ligne sur index.html en cache.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      // no-store : GitHub Pages sert le HTML avec un cache HTTP ; sans ça,
+      // la navigation « réseau d'abord » peut recevoir l'ancien index.html
+      // et l'appli installée reste sur l'ancienne version.
+      fetch(request, { cache: 'no-store' })
         .then((response) => {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
@@ -81,8 +90,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Assets (CSS, JS, manifest, icônes...) : cache-first, avec
-  // rafraîchissement en arrière-plan pour la visite suivante.
+  // Assets : cache-first + rafraîchissement en arrière-plan. CSS/JS sont
+  // versionnés par URL (?v=...), donc immuables : le cache-first ne peut
+  // pas servir une ancienne version sous une nouvelle URL.
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) => cache.match(request).then((cached) => {
       const network = fetch(request)

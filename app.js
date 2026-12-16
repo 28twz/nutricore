@@ -1,5 +1,10 @@
 'use strict';
 
+// Version de l'application, alignée avec les ?v= de index.html et le cache
+// du service worker. Affichée dans Paramètres pour savoir quelle version
+// l'appli installée fait réellement tourner.
+const APP_VERSION = '20261216-9';
+
 const formData = {
   activityLevel: null,
   goal: null
@@ -161,6 +166,8 @@ const I18N_EN = {
   "Liaison avec l'appli Santé d'Apple : non disponible dans cette version web de NutriCore. Espace amis et partage de données : pas encore disponibles, ils demanderaient des comptes et un serveur.":
     'Apple Health link: not available in this web version of NutriCore. Friends area and data sharing: not yet available, they would need accounts and a server.',
   'Réinitialiser les paramètres': 'Reset settings',
+  'Version de l\'application': 'App version',
+  'Vérifier les mises à jour': 'Check for updates',
   'Champ requis ou invalide': 'Required or invalid field', 'Compris': 'Got it',
   'Confirmer': 'Confirm', 'Annuler': 'Cancel', 'Supprimer': 'Delete'
 };
@@ -454,26 +461,110 @@ window.addEventListener('appinstalled', () => {
 
 // Service worker : chemin relatif (sous-chemin GitHub Pages), uniquement en
 // contexte sécurisé (https ou localhost), échec silencieux sinon.
-// Mise à jour automatique : on vérifie à l'ouverture, et quand un nouveau
-// service worker prend le contrôle après un déploiement, on recharge la page
-// une seule fois pour que l'appli installée affiche la nouvelle version
-// sans manipulation. Garde anti-boucle : un seul rechargement par session,
-// et jamais lors de la toute première installation (pas de contrôleur avant).
-let swReloadDone = false;
+//
+// Mise à jour automatique renforcée (l'appli installée iOS restait bloquée
+// sur l'ancien cache malgré fermetures/réouvertures) :
+// - updateViaCache: 'none' : le script du service worker n'est jamais servi
+//   depuis le cache HTTP, la vérification voit toujours la vraie version.
+// - Vérification à l'ouverture, au retour au premier plan (visibilitychange,
+//   pageshow, focus) et toutes les 30 minutes : iOS en mode standalone
+//   restaure souvent la page sans vrai rechargement, donc sans nouveau
+//   contrôle si on ne vérifie qu'au chargement initial.
+// - Quand un nouveau service worker prend le contrôle, rechargement unique.
+//   Garde anti-boucle par fenêtre de temps (sessionStorage) : elle bloque
+//   un rechargement en boucle, mais n'empêche pas la mise à jour suivante
+//   quelques minutes plus tard. Jamais à la première installation.
+// - Rechargement différé pendant le formulaire en 3 étapes, pour ne pas
+//   perdre une saisie en cours : il s'applique au retour sur un écran sûr.
+let swRegistration = null;
+let swReloadPending = false;
+
+function swIsMidForm() {
+  return ['step-1', 'step-2', 'step-3', 'step-loading'].some((id) => {
+    const step = el(id);
+    return step && step.classList.contains('active');
+  });
+}
+
+function swReloadForUpdate() {
+  if (swIsMidForm()) { swReloadPending = true; return; }
+  try {
+    const last = Number(sessionStorage.getItem('nutricore:swReloadAt') || 0);
+    if (Date.now() - last < 15000) return; // anti-boucle, pas anti-mise-à-jour
+    sessionStorage.setItem('nutricore:swReloadAt', String(Date.now()));
+  } catch (e) { /* sessionStorage bloqué : on recharge quand même une fois */ }
+  window.location.reload();
+}
+
+// Appelé quand on arrive sur un écran sûr : applique un rechargement différé.
+function swApplyPendingReload() {
+  if (swReloadPending && !swIsMidForm()) {
+    swReloadPending = false;
+    swReloadForUpdate();
+  }
+}
+
+function checkForSwUpdate() {
+  if (swRegistration) swRegistration.update().catch(() => {});
+}
+
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   const isLocalhost = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
   if (window.location.protocol !== 'https:' && !isLocalhost) return;
   const hadController = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || swReloadDone) return;
-    swReloadDone = true;
-    window.location.reload();
+    if (!hadController) return; // première installation : pas de rechargement
+    swReloadForUpdate();
   });
-  navigator.serviceWorker.register('service-worker.js')
-    .then((registration) => registration.update())
+  navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' })
+    .then((registration) => {
+      swRegistration = registration;
+      checkForSwUpdate();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkForSwUpdate();
+      });
+      window.addEventListener('pageshow', checkForSwUpdate);
+      window.addEventListener('focus', checkForSwUpdate);
+      setInterval(checkForSwUpdate, 30 * 60 * 1000);
+    })
     .catch(() => {
       // Hors ligne indisponible : le site continue de fonctionner normalement.
+    });
+}
+
+// Bouton « Vérifier les mises à jour » dans Paramètres : force un contrôle
+// immédiat. Si une nouvelle version existe, le nouveau service worker
+// s'installe, prend le contrôle et la page se recharge via controllerchange.
+function manualCheckForUpdate() {
+  const feedback = el('settings-feedback');
+  const en = currentSettings.lang === 'en';
+  if (!swRegistration) {
+    if (feedback) feedback.textContent = en
+      ? 'Updates are not available in this context.'
+      : 'Mises à jour non disponibles dans ce contexte.';
+    return;
+  }
+  if (feedback) feedback.textContent = en ? 'Checking for updates…' : 'Recherche de mise à jour…';
+  swRegistration.update()
+    .then((registration) => {
+      if (registration.installing || registration.waiting) {
+        if (feedback) feedback.textContent = en
+          ? 'Update found, reloading…'
+          : 'Mise à jour trouvée, rechargement…';
+        // controllerchange déclenchera le rechargement ; filet de sécurité
+        // si le nouveau SW était déjà en attente sans changement de contrôle.
+        setTimeout(() => window.location.reload(), 3000);
+      } else if (feedback) {
+        feedback.textContent = en
+          ? `You are on the latest version (${APP_VERSION}).`
+          : `Vous êtes sur la dernière version (${APP_VERSION}).`;
+      }
+    })
+    .catch(() => {
+      if (feedback) feedback.textContent = en
+        ? 'Could not check for updates (offline?).'
+        : 'Vérification impossible (hors ligne ?).';
     });
 }
 
@@ -510,6 +601,7 @@ const GLASS_TAB_BY_STEP = {
 };
 
 function updateGlassNav(stepNumber) {
+  swApplyPendingReload();
   const nav = el('glass-nav');
   if (!nav) return;
   const activeTab = GLASS_TAB_BY_STEP[stepNumber] || null;
@@ -1853,6 +1945,8 @@ document.querySelectorAll('[data-setting]').forEach((btn) => {
   btn.addEventListener('click', () => updateSetting(btn.dataset.setting, btn.dataset.value));
 });
 el('btn-settings-reset').addEventListener('click', resetSettings);
+el('btn-check-update').addEventListener('click', manualCheckForUpdate);
+el('app-version-value').textContent = APP_VERSION;
 el('settings-accent-color').addEventListener('input', (event) => {
   const value = String(event.target.value || '').toLowerCase();
   if (!/^#[0-9a-f]{6}$/.test(value)) return;
