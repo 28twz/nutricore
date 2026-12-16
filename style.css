@@ -1191,6 +1191,10 @@ input:focus, select:focus {
   display: none;
 }
 
+.shop-tile[hidden] {
+  display: none;
+}
+
 .shop-card-head {
   display: flex;
   align-items: center;

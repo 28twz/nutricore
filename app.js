@@ -903,6 +903,36 @@ function refreshShopsHeader() {
     profile.firstName ? `Ouvrir le profil de ${profile.firstName}` : 'Ouvrir mon profil');
 }
 
+// Ordre d'origine des tuiles, mémorisé pour le filtre « Toutes ».
+document.querySelectorAll('#shop-list .shop-card').forEach((card) => {
+  card.querySelectorAll('.shop-tile').forEach((tile, index) => {
+    tile.dataset.shopTileOrder = String(index);
+  });
+});
+
+// Quand une catégorie est choisie, chaque carte ne montre que ses tuiles
+// de cette catégorie (ex. pas d'image nutrition dans Vêtements, et
+// inversement), remises en premier dans leur ordre d'origine. En
+// « Toutes », toutes les tuiles reviennent dans l'ordre d'origine.
+function arrangeShopTiles(card) {
+  const tilesWrap = card.querySelector('.shop-tiles');
+  if (!tilesWrap) return;
+  const tiles = Array.from(tilesWrap.querySelectorAll('.shop-tile'))
+    .sort((a, b) => Number(a.dataset.shopTileOrder || 0) - Number(b.dataset.shopTileOrder || 0));
+  if (activeShopFilter === 'all') {
+    tiles.forEach((tile) => { tile.hidden = false; tilesWrap.appendChild(tile); });
+    return;
+  }
+  const matching = tiles.filter((tile) =>
+    (tile.dataset.tileCategories || '').split(/\s+/).includes(activeShopFilter));
+  // Repli : si une boutique n'a aucune tuile de la catégorie, on garde
+  // ses tuiles plutôt qu'une rangée vide.
+  const shown = matching.length ? matching : tiles;
+  shown.forEach((tile) => { tile.hidden = false; tilesWrap.appendChild(tile); });
+  tiles.forEach((tile) => { if (!shown.includes(tile)) tile.hidden = true; });
+  tilesWrap.scrollLeft = 0;
+}
+
 function filterShops() {
   const query = normalizeShopText(el('shops-search').value);
   const tokens = query ? query.split(/\s+/) : [];
@@ -919,7 +949,10 @@ function filterShops() {
     const matchesSearch = tokens.every((token) => haystack.includes(token));
     const visible = matchesCategory && matchesSearch;
     card.hidden = !visible;
-    if (visible) visibleCount += 1;
+    if (visible) {
+      visibleCount += 1;
+      arrangeShopTiles(card);
+    }
   });
 
   el('shops-empty').hidden = visibleCount !== 0;
