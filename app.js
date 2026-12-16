@@ -1120,7 +1120,7 @@ async function fileToProfilePhoto(file) {
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#121212';
+      ctx.fillStyle = '#24272a';
       ctx.fillRect(0, 0, size, size);
       ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, size, size);
       const dataUrl = canvas.toDataURL('image/jpeg', quality);
