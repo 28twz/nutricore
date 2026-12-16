@@ -1478,6 +1478,11 @@ input:focus, select:focus {
   transition: color 0.2s ease;
 }
 
+.tip-toggle > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .tip-toggle:hover {
   color: var(--primary-yellow);
 }
@@ -1523,6 +1528,28 @@ input:focus, select:focus {
 
 .tip-panel strong {
   color: var(--text-main);
+}
+
+.faq-section {
+  margin-top: 28px;
+}
+
+.faq-title {
+  margin-bottom: 6px;
+  color: var(--text-main);
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.faq-intro {
+  margin-bottom: 14px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.tip-card h4 {
+  font-size: 1rem;
 }
 
 .tips-disclaimer {

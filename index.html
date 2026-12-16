@@ -18,7 +18,7 @@
   <!-- Favicon SVG inline : éclair jaune sur fond noir, aucun fichier externe -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a1c1e'/%3E%3Cpath d='M55 8 L22 56 L44 56 L38 92 L78 40 L54 40 Z' fill='%23F5C518'/%3E%3C/svg%3E">
 
-  <link rel="stylesheet" href="style.css?v=20261216-4">
+  <link rel="stylesheet" href="style.css?v=20261216-5">
 </head>
 <body>
 
@@ -418,6 +418,113 @@
           </div>
         </div>
       </div>
+
+      <section class="faq-section" aria-labelledby="faq-title">
+        <h3 class="faq-title" id="faq-title">Questions fréquentes</h3>
+        <p class="faq-intro">Des réponses courtes aux questions qui reviennent le plus souvent. Touchez une question pour afficher la réponse.</p>
+
+        <div class="tips-list faq-list">
+          <div class="tip-card">
+            <h4><button type="button" class="tip-toggle" id="faq-btn-calories" aria-expanded="false" aria-controls="faq-panel-calories">
+              <span>Comment sont calculées mes calories ?</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+            </button></h4>
+            <div class="tip-panel" id="faq-panel-calories" role="region" aria-labelledby="faq-btn-calories" hidden>
+              <p>NutriCore estime d'abord votre <strong>BMR</strong>, l'énergie dépensée au repos, avec la formule de <strong>Mifflin-St Jeor</strong> à partir du sexe, de l'âge, de la taille et du poids. Il le multiplie ensuite par un facteur d'activité, de 1,2 à 1,725, pour obtenir votre <strong>TDEE</strong>, votre dépense totale estimée.</p>
+              <p>L'objectif choisi ajuste ensuite ce total : de −800 à +600 kcal selon la sèche ou la prise de masse visée, avec un plancher de sécurité à <strong>1 200 kcal</strong>. Les macros sont réparties à raison de 2 g/kg de protéines, 1 g/kg de lipides et le reste en glucides. Ce sont des estimations de départ, à ajuster selon l'évolution réelle de votre poids.</p>
+            </div>
+          </div>
+
+          <div class="tip-card">
+            <h4><button type="button" class="tip-toggle" id="faq-btn-imc-pdc" aria-expanded="false" aria-controls="faq-panel-imc-pdc">
+              <span>Que signifient l'IMC et le PDC ?</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+            </button></h4>
+            <div class="tip-panel" id="faq-panel-imc-pdc" role="region" aria-labelledby="faq-btn-imc-pdc" hidden>
+              <p>L'<strong>IMC</strong> se calcule ainsi : poids en kilos divisé par la taille en mètres au carré. C'est un repère général, mais il ne distingue pas le muscle du gras : un pratiquant musclé peut donc avoir un IMC élevé sans être en surpoids.</p>
+              <p>Le <strong>PDC</strong>, notion utilisée en musculation, compare votre poids à votre taille moins 100. Par exemple, à 1 m 80 et 88 kg, vous êtes à <strong>PDC+8</strong> ; à 80 kg, vous êtes à PDC ; à 75 kg, à PDC−5. Là aussi, c'est un repère, pas un jugement sur votre forme.</p>
+            </div>
+          </div>
+
+          <div class="tip-card">
+            <h4><button type="button" class="tip-toggle" id="faq-btn-proteines" aria-expanded="false" aria-controls="faq-panel-proteines">
+              <span>Combien de protéines dois-je viser ?</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+            </button></h4>
+            <div class="tip-panel" id="faq-panel-proteines" role="region" aria-labelledby="faq-btn-proteines" hidden>
+              <p>Si vous vous entraînez régulièrement, visez environ <strong>1,6 à 2,2 g par kilo de poids de corps et par jour</strong>. NutriCore retient 2 g/kg dans votre bilan. Répartissez-les sur vos repas pour que ce soit plus facile à tenir.</p>
+              <p>Pour les sources simples et l'organisation au quotidien, voyez la fiche « Les protéines, la base » ci-dessus.</p>
+            </div>
+          </div>
+
+          <div class="tip-card">
+            <h4><button type="button" class="tip-toggle" id="faq-btn-moyenne" aria-expanded="false" aria-controls="faq-panel-moyenne">
+              <span>Dois-je atteindre mes calories tous les jours ?</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+            </button></h4>
+            <div class="tip-panel" id="faq-panel-moyenne" role="region" aria-labelledby="faq-btn-moyenne" hidden>
+              <p>Pas forcément au jour près : c'est surtout la <strong>moyenne sur la semaine</strong> qui compte. Un repas plus copieux ou une journée plus légère ne ruine pas vos progrès.</p>
+              <p>Évitez simplement les gros écarts répétés et les compensations extrêmes le lendemain. Revenez à votre objectif habituel, gardez vos protéines et jugez votre poids sur la moyenne hebdomadaire.</p>
+            </div>
+          </div>
+
+          <div class="tip-card">
+            <h4><button type="button" class="tip-toggle" id="faq-btn-plateau" aria-expanded="false" aria-controls="faq-panel-plateau">
+              <span>Que faire si mon poids ne bouge plus ?</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+            </button></h4>
+            <div class="tip-panel" id="faq-panel-plateau" role="region" aria-labelledby="faq-btn-plateau" hidden>
+              <p>Commencez par vérifier la <strong>moyenne de votre poids sur deux à trois semaines</strong>, vos portions réelles, votre activité quotidienne et votre sommeil. Le poids d'un seul matin peut varier avec l'eau, le sel et la digestion.</p>
+              <p>Si rien ne bouge malgré un suivi régulier, ajustez doucement, par exemple de <strong>100 à 200 kcal par jour</strong> dans le sens de votre objectif, puis observez à nouveau. Les fiches « Réussir sa sèche » et « Prise de masse propre » donnent les rythmes à viser.</p>
+            </div>
+          </div>
+
+          <div class="tip-card">
+            <h4><button type="button" class="tip-toggle" id="faq-btn-creatine" aria-expanded="false" aria-controls="faq-panel-creatine">
+              <span>La créatine est-elle utile ou dangereuse ?</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+            </button></h4>
+            <div class="tip-panel" id="faq-panel-creatine" role="region" aria-labelledby="faq-btn-creatine" hidden>
+              <p>La créatine monohydrate est le complément le plus étudié en musculation et peut aider à produire un peu plus d'efforts courts et intenses. La dose usuelle est de <strong>3 à 5 g par jour</strong>, sans phase de charge. Elle peut faire prendre un peu d'eau dans le muscle au début, ce qui n'est pas du gras.</p>
+              <p>Ce n'est ni obligatoire ni une promesse miracle. En cas de souci de santé ou de traitement, demandez l'avis d'un professionnel avant d'en prendre. Détails dans la fiche « La créatine, sans mythe ».</p>
+            </div>
+          </div>
+
+          <div class="tip-card">
+            <h4><button type="button" class="tip-toggle" id="faq-btn-complements" aria-expanded="false" aria-controls="faq-panel-complements">
+              <span>Faut-il prendre des compléments ?</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+            </button></h4>
+            <div class="tip-panel" id="faq-panel-complements" role="region" aria-labelledby="faq-btn-complements" hidden>
+              <p>Non. Les bases restent <strong>l'alimentation, l'entraînement régulier et le sommeil</strong>. Aucun complément ne remplace un apport suffisant en calories et en protéines.</p>
+              <p>La whey peut simplement dépanner quand un repas protéiné est difficile à caser, et la créatine est une option pour certains pratiquants. Commencez par tenir les bases avant de dépenser dans des produits.</p>
+            </div>
+          </div>
+
+          <div class="tip-card">
+            <h4><button type="button" class="tip-toggle" id="faq-btn-donnees" aria-expanded="false" aria-controls="faq-panel-donnees">
+              <span>Mes données sont-elles envoyées quelque part ?</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+            </button></h4>
+            <div class="tip-panel" id="faq-panel-donnees" role="region" aria-labelledby="faq-btn-donnees" hidden>
+              <p>Non. NutriCore fonctionne <strong>sans compte</strong> : votre profil, votre photo, vos bilans et votre suivi restent enregistrés localement dans le navigateur de votre appareil. Rien n'est envoyé à un serveur NutriCore.</p>
+              <p>Seule exception logique : si vous touchez une boutique, vous ouvrez son site externe, qui applique alors ses propres règles.</p>
+            </div>
+          </div>
+
+          <div class="tip-card">
+            <h4><button type="button" class="tip-toggle" id="faq-btn-installation" aria-expanded="false" aria-controls="faq-panel-installation">
+              <span>Comment installer NutriCore sur mon écran d'accueil ?</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+            </button></h4>
+            <div class="tip-panel" id="faq-panel-installation" role="region" aria-labelledby="faq-btn-installation" hidden>
+              <p>Sur <strong>iPhone ou iPad</strong>, ouvrez NutriCore dans Safari, touchez <strong>Partager</strong>, puis <strong>« Sur l'écran d'accueil »</strong>. Sur <strong>Android</strong>, utilisez le bouton « Installer l'application » quand il apparaît sur l'accueil, ou le menu de Chrome puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</p>
+              <p>L'application s'ouvrira ensuite depuis son icône, en plein écran, sans passer par un store.</p>
+            </div>
+          </div>
+
+          <div class="tip-card">
+            <h4><button type="button" class="tip-toggle" id="faq-btn-effacer" aria-expanded="false" aria-controls="faq-panel-effacer">
+              <span>Comment effacer mes données ?</span><span class="tip-chevron" aria-hidden="true">⌄</span>
+            </button></h4>
+            <div class="tip-panel" id="faq-panel-effacer" role="region" aria-labelledby="faq-btn-effacer" hidden>
+              <p>Allez dans l'onglet <strong>Profil</strong>, puis touchez <strong>« Effacer mes données »</strong> en bas de l'écran et confirmez. Cela supprime de cet appareil votre profil local, votre photo, votre dernier bilan et tout votre suivi.</p>
+              <p>Si vous voulez garder une trace de votre historique avant de tout effacer, exportez-le d'abord en CSV depuis Profil ou Suivi.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <p class="tips-disclaimer">Conseils généraux à titre informatif : ce n'est pas un avis médical. Pour un suivi personnalisé, parlez-en à un professionnel de santé.</p>
     </div>
@@ -1199,6 +1306,6 @@
   </button>
 </nav>
 
-<script src="app.js?v=20261216-4" defer></script>
+<script src="app.js?v=20261216-5" defer></script>
 </body>
 </html>
